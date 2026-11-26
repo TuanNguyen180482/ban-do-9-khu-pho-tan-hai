@@ -287,15 +287,15 @@
         <div class="cmp-section-card">
             <div class="cmp-title">SO VỚI 30 XÃ/PHƯỜNG BÀ RỊA - VŨNG TÀU SAU SÁP NHẬP (THEO TỶ LỆ % ĐÃ HOÀN THÀNH)</div>
             <div class="cmp-row"><span>Tỷ lệ hoàn thành:</span> <b style="color:#0284c7;" id="cmp-rate-30">65,53%</b></div>
-            <div class="cmp-row"><span>Vị trí BR-VT:</span> <b style="color:#0284c7;" id="cmp-rank-30">Hạng 22 / 30</b></div>
-            <div class="cmp-row"><span>Phân nhóm:</span> <b style="color:#f59e0b;" id="cmp-group-30">Nhóm Cần Tăng Tốc</b></div>
-            <div class="cmp-row"><span>Dẫn đầu BR-VT:</span> <b>Phước Thắng (105,8%)</b></div>
+            <div class="cmp-row"><span>Vị trí BR-VT:</span> <b style="color:#0284c7;" id="cmp-rank-30">Hạng 21 / 30</b></div>
+            <div class="cmp-row"><span>Phân nhóm:</span> <b style="color:#0284c7;" id="cmp-group-30">Nhóm Khá</b></div>
+            <div class="cmp-row"><span>Dẫn đầu BR-VT:</span> <b>Phước Thắng (105,80%)</b></div>
         </div>
 
         <div class="cmp-section-card">
             <div class="cmp-title">SO VỚI TOÀN BỘ 168 XÃ/PHƯỜNG THÀNH PHỐ HỒ CHÍ MINH (THEO TỶ LỆ % ĐÃ HOÀN THÀNH)</div>
             <div class="cmp-row"><span>Tổng tích lũy:</span> <b style="color:#0284c7;" id="cmp-count-168">18.559 ca</b></div>
-            <div class="cmp-row"><span>Vị trí tỷ lệ (%):</span> <b style="color:#0284c7;" id="cmp-rank-168">Hạng 56 / 168</b></div>
+            <div class="cmp-row"><span>Vị trí tỷ lệ (%):</span> <b style="color:#0284c7;" id="cmp-rank-168">Hạng 55 / 168</b></div>
             <div class="cmp-row"><span>Phân nhóm thi đua:</span> <b style="color:#10b981;" id="cmp-group-168">Top 33% Tỷ Lệ Cao</b></div>
         </div>
 
@@ -344,38 +344,42 @@
     <script>
         var BASELINE_RATE = 65.53;
 
-        // 1. DỮ LIỆU 30 ĐƠN VỊ BR-VT SAU SÁP NHẬP (CẬP NHẬT PHƯỜNG TÂN HẢI 26/11/2026)
+        function formatViRate(num) {
+            return Number(num).toFixed(2).replace('.', ',') + '%';
+        }
+
+        // 1. DỮ LIỆU 30 ĐƠN VỊ BR-VT SAU SÁP NHẬP (CẬP NHẬT PHƯỜNG TÂN HẢI 26/11/2026: 65,53%)
         var BRVT_DATA = [
-            { name: "Phường Phước Thắng", pop: 43904, count: 46462, rate: 105.8 },
-            { name: "Phường Rạch Dừa", pop: 69376, count: 57726, rate: 83.2 },
-            { name: "Xã Long Hải", pop: 99099, count: 78684, rate: 79.4 },
-            { name: "Xã Châu Đức", pop: 24267, count: 19230, rate: 79.2 },
-            { name: "Xã Long Sơn", pop: 16678, count: 12942, rate: 77.6 },
-            { name: "Xã Bình Giã", pop: 25381, count: 19646, rate: 77.4 },
-            { name: "Xã Châu Pha", pop: 24510, count: 18642, rate: 76.1 },
-            { name: "Xã Xuân Sơn", pop: 24056, count: 18228, rate: 75.8 },
-            { name: "Phường Tân Phước", pop: 27244, count: 20546, rate: 75.4 },
-            { name: "Đặc khu Côn Đảo", pop: 9673, count: 7038, rate: 72.8 },
-            { name: "Xã Hòa Hội", pop: 32823, count: 23510, rate: 71.6 },
-            { name: "Xã Hòa Hiệp", pop: 21469, count: 15085, rate: 70.3 },
-            { name: "Xã Long Điền", pop: 45804, count: 32088, rate: 70.1 },
-            { name: "Phường Tam Thắng", pop: 79435, count: 55266, rate: 69.6 },
-            { name: "Xã Đất Đỏ", pop: 42842, count: 29758, rate: 69.5 },
-            { name: "Xã Hồ Tràm", pop: 46347, count: 31995, rate: 69.0 },
-            { name: "Xã Nghĩa Thành", pop: 27744, count: 19097, rate: 68.8 },
-            { name: "Phường Tân Thành", pop: 31949, count: 21909, rate: 68.6 },
-            { name: "Phường Tam Long", pop: 42130, count: 28783, rate: 68.3 },
-            { name: "Xã Phước Hải", pop: 41288, count: 27566, rate: 66.8 },
-            { name: "Phường Phú Mỹ", pop: 105358, count: 68670, rate: 65.2 },
+            { name: "Phường Phước Thắng", pop: 43904, count: 46462, rate: 105.80 },
+            { name: "Phường Rạch Dừa", pop: 69376, count: 57726, rate: 83.20 },
+            { name: "Xã Long Hải", pop: 99099, count: 78684, rate: 79.40 },
+            { name: "Xã Châu Đức", pop: 24267, count: 19230, rate: 79.20 },
+            { name: "Xã Long Sơn", pop: 16678, count: 12942, rate: 77.60 },
+            { name: "Xã Bình Giã", pop: 25381, count: 19646, rate: 77.40 },
+            { name: "Xã Châu Pha", pop: 24510, count: 18642, rate: 76.10 },
+            { name: "Xã Xuân Sơn", pop: 24056, count: 18228, rate: 75.80 },
+            { name: "Phường Tân Phước", pop: 27244, count: 20546, rate: 75.40 },
+            { name: "Đặc khu Côn Đảo", pop: 9673, count: 7038, rate: 72.80 },
+            { name: "Xã Hòa Hội", pop: 32823, count: 23510, rate: 71.60 },
+            { name: "Xã Hòa Hiệp", pop: 21469, count: 15085, rate: 70.30 },
+            { name: "Xã Long Điền", pop: 45804, count: 32088, rate: 70.10 },
+            { name: "Phường Tam Thắng", pop: 79435, count: 55266, rate: 69.60 },
+            { name: "Xã Đất Đỏ", pop: 42842, count: 29758, rate: 69.50 },
+            { name: "Xã Hồ Tràm", pop: 46347, count: 31995, rate: 69.00 },
+            { name: "Xã Nghĩa Thành", pop: 27744, count: 19097, rate: 68.80 },
+            { name: "Phường Tân Thành", pop: 31949, count: 21909, rate: 68.60 },
+            { name: "Phường Tam Long", pop: 42130, count: 28783, rate: 68.30 },
+            { name: "Xã Phước Hải", pop: 41288, count: 27566, rate: 66.80 },
             { name: "Phường Tân Hải", pop: 28322, count: 18559, rate: 65.53 },
-            { name: "Phường Bà Rịa", pop: 47274, count: 30462, rate: 64.4 },
-            { name: "Xã Ngãi Giao", pop: 46061, count: 26382, rate: 63.0 },
-            { name: "Xã Xuyên Mộc", pop: 24057, count: 14773, rate: 61.4 },
-            { name: "Xã Kim Long", pop: 30233, count: 18416, rate: 60.9 },
-            { name: "Xã Bình Châu", pop: 24241, count: 14594, rate: 60.2 },
-            { name: "Xã Bàu Lâm", pop: 22677, count: 13418, rate: 59.2 },
-            { name: "Phường Long Hương", pop: 31752, count: 18778, rate: 59.1 },
-            { name: "Phường Vũng Tàu", pop: 123715, count: 69805, rate: 56.4 }
+            { name: "Phường Phú Mỹ", pop: 105358, count: 68670, rate: 65.20 },
+            { name: "Phường Bà Rịa", pop: 47274, count: 30462, rate: 64.40 },
+            { name: "Xã Ngãi Giao", pop: 46061, count: 26382, rate: 63.00 },
+            { name: "Xã Xuyên Mộc", pop: 24057, count: 14773, rate: 61.40 },
+            { name: "Xã Kim Long", pop: 30233, count: 18416, rate: 60.90 },
+            { name: "Xã Bình Châu", pop: 24241, count: 14594, rate: 60.20 },
+            { name: "Xã Bàu Lâm", pop: 22677, count: 13418, rate: 59.20 },
+            { name: "Phường Long Hương", pop: 31752, count: 18778, rate: 59.10 },
+            { name: "Phường Vũng Tàu", pop: 123715, count: 69805, rate: 56.40 }
         ];
 
         // 2. DỮ LIỆU TỶ LỆ 168 XÃ PHƯỜNG (ĐÃ SẮP XẾP GIẢM DẦN)
@@ -412,7 +416,7 @@
 
         // 3. DỮ LIỆU 9 KHU PHỐ ĐỒNG BỘ TỔNG 18.559 CA / 28.322 DÂN (65,53%)
         var khuPhoData = [
-            { name: "Phước Thành", center: [10.5420, 107.1350], polygon: [[10.5480, 107.1280], [10.5480, 107.1420], [10.5360, 107.1420], [10.5360, 107.1280]], numTongDan: 1350, numDaKham: 1585 },
+            { name: "Phước Thành", center: [10.5420, 107.1350], polygon: [[10.5480, 107.1280], [10.5480, 107.1420], [10.5360, 107.1420], [10.5360, 107.1280]], numTongDan: 1350, numDaKham: 1346 },
             { name: "Đông Hải",    center: [10.5080, 107.1350], polygon: [[10.5130, 107.1280], [10.5130, 107.1420], [10.5030, 107.1420], [10.5030, 107.1280]], numTongDan: 2836, numDaKham: 2411 },
             { name: "Cát Hải",     center: [10.4950, 107.1120], polygon: [[10.5000, 107.1060], [10.5000, 107.1180], [10.4900, 107.1180], [10.4900, 107.1060]], numTongDan: 2698, numDaKham: 2021 },
             { name: "Láng Cát",    center: [10.5180, 107.1250], polygon: [[10.5230, 107.1180], [10.5230, 107.1320], [10.5130, 107.1320], [10.5130, 107.1180]], numTongDan: 3318, numDaKham: 2385 },
@@ -439,18 +443,18 @@
                 kp.activeDanSo = kp.numTongDan;
                 sumDaKham += kp.activeDaKham;
                 sumTongDan += kp.activeDanSo;
-                kp.tyleDaKham = kp.activeDanSo > 0 ? parseFloat(((kp.activeDaKham / kp.activeDanSo) * 100).toFixed(1)) : 0;
+                kp.tyleDaKham = kp.activeDanSo > 0 ? parseFloat(((kp.activeDaKham / kp.activeDanSo) * 100).toFixed(2)) : 0;
                 kp.numCanKham = Math.max(0, kp.activeDanSo - kp.activeDaKham);
             });
 
-            var tyLeChung = sumTongDan > 0 ? (sumDaKham / sumTongDan * 100).toFixed(2) : 0;
+            var tyLeChung = sumTongDan > 0 ? parseFloat(((sumDaKham / sumTongDan) * 100).toFixed(2)) : 0;
 
             document.getElementById('txt-tong-da-kham').innerText = sumDaKham.toLocaleString('vi-VN');
             document.getElementById('txt-tong-dan-so').innerText = sumTongDan.toLocaleString('vi-VN');
-            document.getElementById('txt-ty-le-chung').innerText = parseFloat(tyLeChung).toFixed(2).replace('.', ',') + '%';
-            document.getElementById('input-rate-override').value = parseFloat(tyLeChung).toFixed(2);
+            document.getElementById('txt-ty-le-chung').innerText = formatViRate(tyLeChung);
+            document.getElementById('input-rate-override').value = tyLeChung.toFixed(2);
 
-            updateComparisonStats(sumDaKham, parseFloat(tyLeChung));
+            updateComparisonStats(sumDaKham, tyLeChung);
 
             khuPhoData.sort((a, b) => b.tyleDaKham - a.tyleDaKham);
 
@@ -492,7 +496,7 @@
                         <span style="color:#0f172a;">KHU PHỐ ${kp.name}</span>
                         <span style="background:${kp.color}; color:#fff; padding:2px 8px; border-radius:10px; font-size:10px; font-weight:800;">HẠNG ${kp.hang}</span>
                     </div>
-                    <div style="margin-bottom:3px; font-size:11.5px; color:#475569;">Tỷ lệ: <b style="color:${kp.color}; font-size:14px; margin-left:3px;">${kp.tyleDaKham}%</b></div>
+                    <div style="margin-bottom:3px; font-size:11.5px; color:#475569;">Tỷ lệ: <b style="color:${kp.color}; font-size:14px; margin-left:3px;">${formatViRate(kp.tyleDaKham)}</b></div>
                     <div style="margin-bottom:5px; font-size:11.5px; color:#475569;">Dân số mục tiêu: <b style="color:#0f172a;">${kp.activeDanSo.toLocaleString('vi-VN')} người</b></div>
                     <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:6px 8px; margin-top:4px; font-size:11px;">
                         <div style="color:#0284c7;">Đã khám: <b>${kp.activeDaKham.toLocaleString('vi-VN')} người</b></div>
@@ -523,12 +527,13 @@
             var newDaKham = Math.round(totalDan * (newRate / 100));
 
             document.getElementById('txt-tong-da-kham').innerText = newDaKham.toLocaleString('vi-VN');
-            document.getElementById('txt-ty-le-chung').innerText = newRate.toFixed(2).replace('.', ',') + '%';
+            document.getElementById('txt-ty-le-chung').innerText = formatViRate(newRate);
             updateComparisonStats(newDaKham, newRate);
         }
 
         function updateComparisonStats(totalCount, rate) {
-            var currentRate = parseFloat(rate) || BASELINE_RATE;
+            var currentRate = parseFloat(rate);
+            if (isNaN(currentRate)) currentRate = BASELINE_RATE;
 
             var rank_brvt = 1;
             BRVT_DATA.forEach(d => {
@@ -546,7 +551,7 @@
 
             var topPercent = Math.round((rank168 / 168) * 100);
 
-            document.getElementById('cmp-rate-30').innerText = currentRate.toFixed(2).replace('.', ',') + '%';
+            document.getElementById('cmp-rate-30').innerText = formatViRate(currentRate);
             document.getElementById('cmp-rank-30').innerText = `Hạng ${rank_brvt} / ${BRVT_DATA.length}`;
             
             var grp30El = document.getElementById('cmp-group-30');
@@ -576,12 +581,21 @@
 
             rateChart = new Chart(ctx, {
                 type: 'bar',
-                data: { labels: labels, datasets: [{ label: 'Tỷ lệ %', data: dataValues, backgroundColor: barColors, borderRadius: 6 }] },
+                data: { labels: labels, datasets: [{ label: 'Tỷ lệ (%)', data: dataValues, backgroundColor: barColors, borderRadius: 6 }] },
                 options: {
                     responsive: true, maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return 'Tỷ lệ hoàn thành: ' + formatViRate(context.parsed.y);
+                                }
+                            }
+                        }
+                    },
                     scales: {
-                        y: { beginAtZero: true, max: 120, ticks: { color: '#64748b', font: { size: 9, family: 'Plus Jakarta Sans' }, callback: v => v + '%' }, grid: { color: 'rgba(226, 232, 240, 0.6)' } },
+                        y: { beginAtZero: true, max: 110, ticks: { color: '#64748b', font: { size: 9, family: 'Plus Jakarta Sans' }, callback: v => v + '%' }, grid: { color: 'rgba(226, 232, 240, 0.6)' } },
                         x: { ticks: { color: '#0f172a', font: { size: 8.5, weight: '700', family: 'Plus Jakarta Sans' } }, grid: { display: false } }
                     },
                     onClick: (e, activeElements) => {
@@ -600,7 +614,7 @@
             var csv = "\uFEFF";
             csv += "STT,Khu Phố,Dân Số,Đã Khám,Tỷ Lệ (%),Chỉ Tiêu Còn Lại\n";
             khuPhoData.forEach(kp => {
-                csv += `${kp.hang},"${kp.name}",${kp.activeDanSo},${kp.activeDaKham},${kp.tyleDaKham}%,${kp.numCanKham}\n`;
+                csv += `${kp.hang},"${kp.name}",${kp.activeDanSo},${kp.activeDaKham},"${formatViRate(kp.tyleDaKham)}",${kp.numCanKham}\n`;
             });
 
             var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
