@@ -460,4 +460,193 @@
 
             khuPhoData.forEach((kp, index) => {
                 kp.hang = index + 1;
-                if (kp.hang <= 3) { kp.color
+                if (kp.hang <= 3) { kp.color = "#10b981"; }
+                else if (kp.hang <= 6) { kp.color = "#f59e0b"; }
+                else {
+                    kp.color = "#ef4444"; 
+                    warningKhuPhos.push(kp);
+                }
+            });
+
+            document.getElementById('warning-count').innerText = warningKhuPhos.length;
+            document.getElementById('warning-banner').style.display = warningKhuPhos.length > 0 ? 'flex' : 'none';
+
+            khuPhoData.forEach(function(kp) {
+                var isWarningGroup = kp.hang > 6;
+                var poly = L.polygon(kp.polygon, {
+                    color: kp.color, weight: isWarningGroup ? 3.5 : 2.5, opacity: 0.9,
+                    fillColor: kp.color, fillOpacity: isWarningGroup ? 0.45 : 0.35,
+                    dashArray: isWarningGroup ? '6, 6' : null
+                }).addTo(mapLayersGroup);
+
+                kp.polyInstance = poly;
+
+                var labelClass = 'khupho-badge' + (isWarningGroup ? ' label-warning' : '');
+                
+                var labelMarker = L.marker(kp.center, {
+                    icon: L.divIcon({
+                        className: '', 
+                        html: `<div class="${labelClass}"><span>${kp.hang}</span> ${kp.name} ${isWarningGroup ? '⚠️' : ''}</div>`,
+                        iconSize: [0, 0]
+                    })
+                }).addTo(mapLayersGroup);
+
+                var popupContent = `
+                    <div style="font-size:12.5px; font-weight:800; border-bottom:2px solid #f1f5f9; padding-bottom:5px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center;">
+                        <span style="color:#0f172a;">KHU PHỐ ${kp.name}</span>
+                        <span style="background:${kp.color}; color:#fff; padding:2px 8px; border-radius:10px; font-size:10px; font-weight:800;">HẠNG ${kp.hang}</span>
+                    </div>
+                    <div style="margin-bottom:3px; font-size:11.5px; color:#475569;">Tỷ lệ: <b style="color:${kp.color}; font-size:14px; margin-left:3px;">${formatViRate(kp.tyleDaKham)}</b></div>
+                    <div style="margin-bottom:5px; font-size:11.5px; color:#475569;">Dân số mục tiêu: <b style="color:#0f172a;">${kp.activeDanSo.toLocaleString('vi-VN')} người</b></div>
+                    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:6px 8px; margin-top:4px; font-size:11px;">
+                        <div style="color:#0284c7;">Đã khám: <b>${kp.activeDaKham.toLocaleString('vi-VN')} người</b></div>
+                        <div style="color:#ef4444; margin-top:3px;">Còn lại: <b>${kp.numCanKham.toLocaleString('vi-VN')} người</b></div>
+                    </div>
+                `;
+
+                poly.bindPopup(popupContent);
+                labelMarker.bindPopup(popupContent);
+                labelMarker.on('click', function() { poly.openPopup(); map.flyTo(kp.center, 14); });
+            });
+
+            updateChart();
+        }
+
+        var currentWarningIndex = 0;
+        function focusNextWarning() {
+            if (warningKhuPhos.length === 0) return;
+            var targetKp = warningKhuPhos[currentWarningIndex];
+            map.flyTo(targetKp.center, 15);
+            targetKp.polyInstance.openPopup();
+            currentWarningIndex = (currentWarningIndex + 1) % warningKhuPhos.length;
+        }
+
+        function manualUpdateRate(newRateVal) {
+            var newRate = parseFloat(newRateVal) || 0;
+            var totalDan = khuPhoData.reduce((acc, cur) => acc + cur.activeDanSo, 0);
+            var newDaKham = Math.round(totalDan * (newRate / 100));
+
+            document.getElementById('txt-tong-da-kham').innerText = newDaKham.toLocaleString('vi-VN');
+            document.getElementById('txt-ty-le-chung').innerText = formatViRate(newRate);
+            updateComparisonStats(newDaKham, newRate);
+        }
+
+        function updateComparisonStats(totalCount, rate) {
+            var currentRate = parseFloat(rate);
+            if (isNaN(currentRate)) currentRate = BASELINE_RATE;
+
+            var rank_brvt = 1;
+            BRVT_DATA.forEach(d => {
+                if (d.name !== "Phường Tân Hải" && d.rate > currentRate) {
+                    rank_brvt++;
+                }
+            });
+
+            var rank168 = 1;
+            ALL_168_RATES.forEach(r => {
+                if (r !== BASELINE_RATE && r > currentRate) {
+                    rank168++;
+                }
+            });
+
+            var topPercent = Math.round((rank168 / 168) * 100);
+
+            document.getElementById('cmp-rate-30').innerText = formatViRate(currentRate);
+            document.getElementById('cmp-rank-30').innerText = `Hạng ${rank_brvt} / ${BRVT_DATA.length}`;
+            
+            var grp30El = document.getElementById('cmp-group-30');
+            if (rank_brvt <= 10) {
+                grp30El.innerText = "Top Dẫn Đầu";
+                grp30El.style.color = "#10b981";
+            } else if (rank_brvt <= 20) {
+                grp30El.innerText = "Nhóm Khá";
+                grp30El.style.color = "#0284c7";
+            } else {
+                grp30El.innerText = "Nhóm Cần Tăng Tốc";
+                grp30El.style.color = "#f59e0b";
+            }
+
+            document.getElementById('cmp-count-168').innerText = totalCount.toLocaleString('vi-VN') + " ca";
+            document.getElementById('cmp-rank-168').innerText = `Hạng ${rank168} / 168`;
+            document.getElementById('cmp-group-168').innerText = rank168 <= 84 ? `Top ${topPercent}% Tỷ Lệ Cao` : "Nhóm Dưới Trung Bình";
+        }
+
+        function updateChart() {
+            var labels = khuPhoData.map(d => `${d.hang}.${d.name}`);
+            var dataValues = khuPhoData.map(d => d.tyleDaKham);
+            var barColors = khuPhoData.map(d => d.color);
+
+            var ctx = document.getElementById('rateChart').getContext('2d');
+            if (rateChart) { rateChart.destroy(); }
+
+            rateChart = new Chart(ctx, {
+                type: 'bar',
+                data: { labels: labels, datasets: [{ label: 'Tỷ lệ (%)', data: dataValues, backgroundColor: barColors, borderRadius: 6 }] },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return 'Tỷ lệ hoàn thành: ' + formatViRate(context.parsed.y);
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, max: 110, ticks: { color: '#64748b', font: { size: 9, family: 'Plus Jakarta Sans' }, callback: v => v + '%' }, grid: { color: 'rgba(226, 232, 240, 0.6)' } },
+                        x: { ticks: { color: '#0f172a', font: { size: 8.5, weight: '700', family: 'Plus Jakarta Sans' } }, grid: { display: false } }
+                    },
+                    onClick: (e, activeElements) => {
+                        if (activeElements.length > 0) {
+                            var index = activeElements[0].index;
+                            var targetKp = khuPhoData[index];
+                            map.flyTo(targetKp.center, 15);
+                            targetKp.polyInstance.openPopup();
+                        }
+                    }
+                }
+            });
+        }
+
+        function exportToCSV() {
+            var csv = "\uFEFF";
+            csv += "STT,Khu Phố,Dân Số,Đã Khám,Tỷ Lệ (%),Chỉ Tiêu Còn Lại\n";
+            khuPhoData.forEach(kp => {
+                csv += `${kp.hang},"${kp.name}",${kp.activeDanSo},${kp.activeDaKham},"${formatViRate(kp.tyleDaKham)}",${kp.numCanKham}\n`;
+            });
+
+            var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            var link = document.createElement("a");
+            var url = URL.createObjectURL(blob);
+            link.setAttribute("href", url);
+            link.setAttribute("download", `Bao_Cao_Kham_Suc_Khoe_Tan_Hai_2026-12-11.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function togglePanel(panelId) {
+            var panel = document.getElementById(panelId);
+            var isHidden = panel.style.display === 'none' || panel.style.display === '';
+            document.querySelectorAll('.compare-modal').forEach(p => p.style.display = 'none');
+            if (isHidden) { panel.style.display = 'block'; }
+        }
+
+        function toggleChart() {
+            var container = document.getElementById('chart-container');
+            var btn = document.getElementById('chart-toggle-btn');
+            if (container.style.display === 'none' || container.style.display === '') {
+                container.style.display = 'block'; btn.innerHTML = '<i class="fa-solid fa-xmark"></i> Đóng';
+            } else {
+                container.style.display = 'none'; btn.innerHTML = '<i class="fa-solid fa-chart-column"></i> Biểu đồ';
+            }
+        }
+
+        function resetMapView() { map.flyTo(DEFAULT_CENTER, DEFAULT_ZOOM); }
+
+        renderAllSystem();
+    </script>
+</body>
+</html>
