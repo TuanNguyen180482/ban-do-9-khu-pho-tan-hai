@@ -4,13 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Hệ Thống Bản Đồ Y Tế Smart GIS - Phường Tân Hải</title>
-    
-    <!-- Leaflet CSS -->
+
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <!-- Fonts & Icons -->
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
@@ -26,15 +23,15 @@
             --shadow-lg: 0 20px 40px -15px rgba(0, 0, 0, 0.15);
         }
 
-        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-        
-        body { 
-            margin: 0; padding: 0; 
-            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; 
+        *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            margin: 0; padding: 0;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
             background-color: var(--bg-dark); color: #1e293b;
             overflow: hidden; height: 100vh; width: 100vw;
         }
-        
+
         #map { height: 100vh; width: 100%; z-index: 1; }
         .leaflet-div-icon { background: transparent !important; border: none !important; }
 
@@ -43,21 +40,19 @@
         ::-webkit-scrollbar-thumb { background: rgba(2, 132, 199, 0.3); border-radius: 10px; }
         ::-webkit-scrollbar-thumb:hover { background: rgba(2, 132, 199, 0.6); }
 
-        /* HEADER */
-        #header { 
-            position: absolute; top: 14px; left: 50%; transform: translateX(-50%); 
-            z-index: 1000; 
-            background: var(--glass-bg); 
+        #header {
+            position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+            z-index: 1000;
+            background: var(--glass-bg);
             backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-            padding: 12px 18px; text-align: center; 
+            padding: 12px 18px; text-align: center;
             border-radius: 20px;
             box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.9);
             border: 1px solid var(--glass-border);
             width: calc(100% - 24px); max-width: 820px;
-            transition: all 0.3s ease;
         }
 
-        #header h1 { 
+        #header h1 {
             margin: 0; font-size: 14px; font-weight: 800; letter-spacing: 0.4px;
             background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
             -webkit-background-clip: text; -webkit-text-fill-color: transparent;
@@ -65,7 +60,7 @@
         }
 
         #header p { margin: 3px 0 0 0; font-size: 10.5px; color: #64748b; font-weight: 700; }
-        
+
         .stats-summary {
             display: flex; gap: 6px; justify-content: center;
             margin-top: 8px; padding-top: 8px;
@@ -76,78 +71,45 @@
             background: rgba(255, 255, 255, 0.7); padding: 5px 8px;
             border-radius: 12px; border: 1px solid rgba(226, 232, 240, 0.9);
             font-size: 10px; color: #475569; font-weight: 700; flex: 1; text-align: center;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
-            transition: transform 0.2s ease, background 0.2s ease;
         }
 
-        .stat-card:hover { transform: translateY(-2px); background: rgba(255, 255, 255, 0.95); }
-        .stat-card i { margin-right: 4px; }
         .stat-card b { font-size: 12.5px; font-weight: 800; margin-left: 2px; }
 
-        /* WARNING BANNER */
         #warning-banner {
             position: absolute; top: 145px; left: 50%; transform: translateX(-50%);
             z-index: 1000;
             background: rgba(254, 242, 242, 0.95); border: 1px solid #fca5a5;
-            backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
             padding: 7px 16px; border-radius: 30px;
-            box-shadow: 0 10px 25px rgba(239, 68, 68, 0.22);
             display: flex; align-items: center; gap: 10px;
             font-size: 11px; color: #991b1b; font-weight: 800;
-            animation: pulseGlow 2s infinite alternate;
         }
 
         #warning-banner .btn-focus {
             background: linear-gradient(135deg, #ef4444, #dc2626); color: white; border: none;
-            padding: 4px 12px; border-radius: 20px; font-size: 10px; font-weight: 800;
-            cursor: pointer; box-shadow: 0 4px 10px rgba(220, 38, 38, 0.3);
-            transition: all 0.2s ease;
+            padding: 4px 12px; border-radius: 20px; font-size: 10px; font-weight: 800; cursor: pointer;
         }
 
-        #warning-banner .btn-focus:hover { transform: scale(1.05); }
-
-        @keyframes pulseGlow {
-            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
-            100% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
-        }
-
-        /* COMPARE MODAL */
         .compare-modal {
             position: absolute; top: 88px; right: 16px;
             z-index: 1001; width: calc(100vw - 32px); max-width: 450px;
-            background: rgba(255, 255, 255, 0.97); backdrop-filter: blur(24px);
-            -webkit-backdrop-filter: blur(24px);
+            background: rgba(255, 255, 255, 0.97);
             border-radius: 24px; padding: 18px 16px;
             box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-            border: 1px solid var(--glass-border);
-            display: none; animation: slideInRight 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-            max-height: calc(100vh - 110px); overflow-y: auto;
+            display: none; max-height: calc(100vh - 110px); overflow-y: auto;
         }
 
-        @keyframes slideInRight {
-            from { opacity: 0; transform: translateX(30px); }
-            to { opacity: 1; transform: translateX(0); }
-        }
-
-        .compare-modal h3 { 
-            margin: 0 0 12px 0; font-size: 12px; font-weight: 800; 
-            color: var(--primary-blue); text-align: center; display: flex; align-items: center; justify-content: center; gap: 6px;
-            text-transform: uppercase;
-        }
+        .compare-modal h3 { margin: 0 0 12px 0; font-size: 12px; font-weight: 800; color: var(--primary-blue); text-align: center; }
 
         .rate-input-card {
-            background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%); 
-            border: 1px solid #7dd3fc;
-            border-radius: 14px; padding: 10px 14px; margin-bottom: 12px;
+            background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+            border: 1px solid #7dd3fc; border-radius: 14px; padding: 10px 14px; margin-bottom: 12px;
             display: flex; align-items: center; justify-content: space-between;
         }
 
         .rate-input-card label { font-size: 11px; font-weight: 800; color: #0369a1; }
-
         .rate-input-card input {
             width: 85px; padding: 5px 8px; border: 2px solid var(--primary-blue); border-radius: 10px;
-            font-size: 13px; font-weight: 800; text-align: center; color: #0369a1; background: #ffffff;
-            outline: none;
+            font-size: 13px; font-weight: 800; text-align: center; color: #0369a1; background: #fff;
         }
 
         .cmp-section-card {
@@ -155,155 +117,99 @@
             border-radius: 14px; padding: 10px 12px; margin-bottom: 10px;
         }
 
-        .cmp-section-card .cmp-title {
-            font-size: 10px; font-weight: 800; color: #0f172a; margin-bottom: 6px;
-            text-transform: uppercase;
-        }
-
-        .cmp-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; font-size: 11px; }
-        .cmp-row:last-child { margin-bottom: 0; }
+        .cmp-section-card .cmp-title { font-size: 10px; font-weight: 800; color: #0f172a; margin-bottom: 6px; }
+        .cmp-row { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 11px; }
         .cmp-row span { color: #64748b; font-weight: 600; }
-        .cmp-row b { font-weight: 800; }
 
         .btn-action-modal {
-            width: 100%; border: none; padding: 10px; border-radius: 20px; 
-            font-size: 11px; font-weight: 800; cursor: pointer; 
-            display: flex; align-items: center; justify-content: center; gap: 6px;
-            transition: all 0.2s ease; margin-top: 6px;
+            width: 100%; border: none; padding: 10px; border-radius: 20px;
+            font-size: 11px; font-weight: 800; cursor: pointer; margin-top: 6px;
         }
 
-        .btn-action-modal:hover { filter: brightness(1.06); }
-
-        /* BADGE KHU PHO */
         .khupho-badge {
-            background: rgba(255, 255, 255, 0.95);
-            border: 2px solid var(--primary-blue); 
-            border-radius: 18px; padding: 3px 8px; 
-            font-size: 10.5px; font-weight: 800; color: #0f172a;
-            box-shadow: 0 6px 16px rgba(0,0,0,0.2); 
-            white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; 
+            background: rgba(255, 255, 255, 0.95); border: 2px solid var(--primary-blue);
+            border-radius: 18px; padding: 3px 8px; font-size: 10.5px; font-weight: 800; color: #0f172a;
+            white-space: nowrap; display: inline-flex; align-items: center; gap: 5px;
             cursor: pointer; transform: translate(-50%, -50%);
-            transition: all 0.2s ease;
         }
 
-        .khupho-badge:hover { transform: translate(-50%, -55%) scale(1.05); }
+        .khupho-badge span { background: var(--primary-blue); color: #fff; border-radius: 10px; padding: 1px 6px; font-size: 9.5px; }
+        .khupho-badge.label-warning { border-color: var(--danger-red) !important; background: #fef2f2 !important; color: #991b1b !important; }
+        .khupho-badge.label-warning span { background: var(--danger-red) !important; }
 
-        .khupho-badge span { 
-            background: var(--primary-blue); color: #ffffff;
-            border-radius: 10px; padding: 1px 6px; font-size: 9.5px; font-weight: 800; 
-        }
-
-        .khupho-badge.label-warning { 
-            border-color: var(--danger-red) !important; 
-            background: #fef2f2 !important; color: #991b1b !important;
-        }
-
-        .khupho-badge.label-warning span { 
-            background: var(--danger-red) !important; color: #ffffff !important;
-        }
-
-        /* NÚT ĐIỀU KHIỂN */
         .controls-group { position: absolute; bottom: 20px; left: 16px; z-index: 1000; display: flex; gap: 6px; flex-wrap: wrap; }
-
         .btn-custom {
             background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
             color: white; border: none; padding: 9px 15px; border-radius: 20px;
             font-size: 11px; font-weight: 800; cursor: pointer;
-            box-shadow: 0 6px 16px rgba(2, 132, 199, 0.3); transition: all 0.2s ease;
-            display: flex; align-items: center; gap: 5px;
         }
 
-        .btn-custom:hover { transform: translateY(-2px); }
+        .btn-secondary-custom { background: rgba(255, 255, 255, 0.9); color: #334155; border: 1px solid #cbd5e1; }
 
-        .btn-secondary-custom { 
-            background: rgba(255, 255, 255, 0.9); color: #334155; 
-            border: 1px solid #cbd5e1; backdrop-filter: blur(10px);
-            box-shadow: 0 4px 10px rgba(0,0,0,0.06);
-        }
-
-        .btn-secondary-custom:hover { background: #ffffff; color: #0284c7; }
-
-        /* BIỂU ĐỒ */
         #chart-container {
             position: absolute; bottom: 70px; left: 16px; z-index: 1000;
             width: calc(100vw - 32px); max-width: 440px; height: 320px;
-            background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px);
-            border-radius: 20px; padding: 14px; 
-            box-shadow: 0 20px 40px rgba(0,0,0,0.2); border: 1px solid var(--glass-border);
-            display: none; animation: slideInUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            background: rgba(255, 255, 255, 0.95); border-radius: 20px; padding: 14px;
+            display: none;
         }
 
-        @keyframes slideInUp {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        #chart-container h4 { margin: 0 0 6px 0; font-size: 11px; font-weight: 800; color: var(--primary-blue); text-align: center; text-transform: uppercase; }
-
-        .chart-note-box {
-            font-size: 9.5px; color: #475569; font-weight: 700; text-align: center;
-            background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 8px;
-            padding: 5px 8px; margin-bottom: 6px;
-        }
+        #chart-container h4 { margin: 0 0 6px 0; font-size: 11px; font-weight: 800; color: var(--primary-blue); text-align: center; }
+        .chart-note-box { font-size: 9.5px; color: #475569; font-weight: 700; text-align: center; background: #f1f5f9; border-radius: 8px; padding: 5px 8px; margin-bottom: 6px; }
 
         #footer-credits {
             position: absolute; bottom: 10px; right: 12px; z-index: 1000;
-            background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px);
-            padding: 5px 12px; border-radius: 20px; font-size: 9.5px; font-weight: 800; color: var(--primary-blue);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.08); pointer-events: none; border: 1px solid rgba(255,255,255,0.8);
+            background: rgba(255, 255, 255, 0.9); padding: 5px 12px; border-radius: 20px;
+            font-size: 9.5px; font-weight: 800; color: var(--primary-blue); pointer-events: none;
         }
     </style>
 </head>
 <body>
 
-    <!-- Header nổi -->
     <div id="header">
         <h1><i class="fa-solid fa-heart-pulse" style="margin-right:6px; color:#0284c7;"></i>BẢN ĐỒ KHÁM SỨC KHỎE PHƯỜNG TÂN HẢI</h1>
-        <p>HỆ THỐNG GIÁM SÁT THỜI GIAN THỰC & ĐÁNH GIÁ TIẾN ĐỘ 9 KHU PHỐ (CẬP NHẬT 25/12/2026)</p>
-        
+        <p>HỆ THỐNG GIÁM SÁT THỜI GIAN THỰC &amp; ĐÁNH GIÁ TIẾN ĐỘ 9 KHU PHỐ (CẬP NHẬT 25/12/2026)</p>
+
         <div class="stats-summary">
-            <div class="stat-card"><i class="fa-solid fa-user-check" style="color:#0284c7;"></i> Tích lũy: <b style="color:#0284c7;" id="txt-tong-da-kham">18.837</b></div>
+            <div class="stat-card"><i class="fa-solid fa-user-check" style="color:#0284c7;"></i> Tích lũy: <b style="color:#0284c7;" id="txt-tong-da-kham">18.944</b></div>
             <div class="stat-card"><i class="fa-solid fa-users" style="color:#64748b;"></i> Dân số: <b style="color:#0f172a;" id="txt-tong-dan-so">26.204</b></div>
-            <div class="stat-card"><i class="fa-solid fa-chart-line" style="color:#10b981;"></i> Tỷ lệ: <b style="color:#10b981;" id="txt-ty-le-chung">71,89%</b></div>
+            <div class="stat-card"><i class="fa-solid fa-chart-line" style="color:#10b981;"></i> Tỷ lệ: <b style="color:#10b981;" id="txt-ty-le-chung">72,29%</b></div>
             <div class="stat-card"><i class="fa-solid fa-calendar-day" style="color:#f59e0b;"></i> Hôm nay: <b style="color:#f59e0b;" id="txt-hom-nay">0</b></div>
         </div>
     </div>
 
-    <!-- Banner Cảnh báo -->
     <div id="warning-banner">
         <span><i class="fa-solid fa-triangle-exclamation" style="color:#ef4444;"></i> Cảnh báo: <b id="warning-count">0</b> khu phố cần đẩy mạnh tiến độ!</span>
         <button class="btn-focus" onclick="focusNextWarning()">Xem ngay</button>
     </div>
 
-    <!-- Panel Điều Khiển Tích Hợp -->
     <div id="compare-panel" class="compare-modal">
         <h3><i class="fa-solid fa-sliders"></i> SO SÁNH TIẾN ĐỘ PHƯỜNG TÂN HẢI</h3>
-        
+
         <div class="rate-input-card">
             <label>Tỷ lệ hoàn thành (%):</label>
-            <input type="number" id="input-rate-override" step="0.01" value="71.89" oninput="manualUpdateRate(this.value)">
+            <input type="number" id="input-rate-override" step="0.01" value="72.29" oninput="manualUpdateRate(this.value)">
         </div>
 
         <div class="cmp-section-card">
-            <div class="cmp-title">SO VỚI 31 XÃ/PHƯỜNG/ĐẶC KHU BR-VT (THEO TỶ LỆ % ĐÃ HOÀN THÀNH)</div>
-            <div class="cmp-row"><span>Tỷ lệ hoàn thành:</span> <b style="color:#0284c7;" id="cmp-rate-30">71,89%</b></div>
-            <div class="cmp-row"><span>Vị trí BR-VT:</span> <b style="color:#0284c7;" id="cmp-rank-30">Hạng 20 / 31</b></div>
-            <div class="cmp-row"><span>Phân nhóm:</span> <b style="color:#0284c7;" id="cmp-group-30">Nhóm Khá</b></div>
-            <div class="cmp-row"><span>Dẫn đầu BR-VT:</span> <b>Xã Bình Giã (113,00%)</b></div>
+            <div class="cmp-title">SO VỚI NHÓM XÃ/PHƯỜNG/ĐẶC KHU BR-VT (THEO TỶ LỆ %)</div>
+            <div class="cmp-row"><span>Tỷ lệ hoàn thành:</span> <b style="color:#0284c7;" id="cmp-rate-30">72,29%</b></div>
+            <div class="cmp-row"><span>Vị trí BR-VT:</span> <b style="color:#0284c7;" id="cmp-rank-30">-</b></div>
+            <div class="cmp-row"><span>Phân nhóm:</span> <b style="color:#0284c7;" id="cmp-group-30">-</b></div>
+            <div class="cmp-row"><span>Dẫn đầu (mẫu đính chính):</span> <b>Phường Phước Thắng (129,83%)</b></div>
         </div>
 
         <div class="cmp-section-card">
-            <div class="cmp-title">SO VỚI TOÀN BỘ 168 XÃ/PHƯỜNG THÀNH PHỐ HỒ CHÍ MINH (THEO TỶ LỆ % ĐÃ HOÀN THÀNH)</div>
-            <div class="cmp-row"><span>Tổng tích lũy:</span> <b style="color:#0284c7;" id="cmp-count-168">18.837 ca</b></div>
-            <div class="cmp-row"><span>Vị trí tỷ lệ (%):</span> <b style="color:#0284c7;" id="cmp-rank-168">Hạng 63 / 168</b></div>
-            <div class="cmp-row"><span>Phân nhóm thi đua:</span> <b style="color:#10b981;" id="cmp-group-168">Top 38% Tỷ Lệ Cao</b></div>
+            <div class="cmp-title">SO VỚI 168 XÃ/PHƯỜNG (THEO TỶ LỆ %)</div>
+            <div class="cmp-row"><span>Tổng tích lũy:</span> <b style="color:#0284c7;" id="cmp-count-168">18.944 ca</b></div>
+            <div class="cmp-row"><span>Vị trí tỷ lệ (%):</span> <b style="color:#0284c7;" id="cmp-rank-168">-</b></div>
+            <div class="cmp-row"><span>Phân nhóm thi đua:</span> <b style="color:#10b981;" id="cmp-group-168">-</b></div>
         </div>
 
         <div class="cmp-section-card">
-            <div class="cmp-title">CƠ CẤU KHÁM VÀ CHẤT LƯỢNG DỮ LIỆU (15/12/2026)</div>
-            <div class="cmp-row"><span>Khám sức khỏe (KSK):</span> <b>18.529 ca</b></div>
+            <div class="cmp-title">CƠ CẤU KHÁM VÀ CHẤT LƯỢNG DỮ LIỆU (25/12/2026)</div>
+            <div class="cmp-row"><span>Khám sức khỏe (KSK):</span> <b>18.640 ca</b></div>
             <div class="cmp-row"><span>Khám sàng lọc (KSL):</span> <b>49 ca</b></div>
-            <div class="cmp-row"><span>Xác nhận đã khám (XNK):</span> <b>259 ca</b></div>
+            <div class="cmp-row"><span>Xác nhận đã khám (XNK):</span> <b>255 ca</b></div>
             <div class="cmp-row"><span>Chất lượng dữ liệu:</span> <b style="color:#10b981;">Đạt chuẩn 100% (0 hồ sơ lỗi)</b></div>
         </div>
 
@@ -316,14 +222,12 @@
         </button>
     </div>
 
-    <!-- Map container -->
     <div id="map"></div>
 
     <div id="footer-credits">
         <i class="fa-solid fa-hospital"></i> TRUNG TÂM CUNG ỨNG DỊCH VỤ CÔNG PHƯỜNG TÂN HẢI - BẢN ĐỒ GIÁM SÁT SỐ
     </div>
 
-    <!-- Nút Điều khiển -->
     <div class="controls-group">
         <button id="chart-toggle-btn" class="btn-custom" onclick="toggleChart()"><i class="fa-solid fa-chart-column"></i> Biểu đồ</button>
         <button class="btn-custom" onclick="togglePanel('compare-panel')"><i class="fa-solid fa-trophy"></i> Bảng So Sánh</button>
@@ -331,81 +235,61 @@
         <button class="btn-custom btn-secondary-custom" onclick="resetMapView()" title="Về mặc định"><i class="fa-solid fa-compress"></i></button>
     </div>
 
-    <!-- Frame Biểu đồ -->
     <div id="chart-container">
         <h4><i class="fa-solid fa-chart-bar"></i> TIẾN ĐỘ THI ĐUA 9 KHU PHỐ (%)</h4>
         <div class="chart-note-box">
-            <i class="fa-solid fa-circle-info" style="color:#0284c7;"></i> TỔNG TÍCH LŨY TOÀN PHƯỜNG: 18.837 NGƯỜI (ĐẠT 71,89%)
+            TỔNG TÍCH LŨY 9 KHU PHỐ: 18.837 NGƯỜI (BẢNG ĐH TOÀN PHƯỜNG: 18.944 / 72,29%)
         </div>
         <div style="height: 195px; position: relative;"><canvas id="rateChart"></canvas></div>
     </div>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
-        var BASELINE_RATE = 71.89;
+        var OFFICIAL_WARD_COUNT = 18944;
+        var OFFICIAL_POP = 26204;
+        var BASELINE_RATE = parseFloat(((OFFICIAL_WARD_COUNT / OFFICIAL_POP) * 100).toFixed(2)); // 72.29
 
         function formatViRate(num) {
             return Number(num).toFixed(2).replace('.', ',') + '%';
         }
 
-        // 1. DỮ LIỆU 31 ĐƠN VỊ BR-VT (CẬP NHẬT 15/12/2026: PHƯỜNG TÂN HẢI 71,89% - HẠNG 20/31)
+        // Dữ liệu đối chiếu BR-VT (đã đính chính Phường Phước Thắng = 47.960 / 36.942 = 129,83%)
         var BRVT_DATA = [
-            { name: "Xã Bình Giã", pop: 17891, count: 20212, rate: 113.00 },
-            { name: "Phường Phước Thắng", pop: 43904, count: 47348, rate: 107.80 },
-            { name: "Xã Nghĩa Thành", pop: 19152, count: 19748, rate: 103.10 },
-            { name: "Phường Tân Thành", pop: 23241, count: 23543, rate: 101.30 },
-            { name: "Xã Long Hải", pop: 84012, count: 79820, rate: 95.00 },
-            { name: "Xã Châu Đức", pop: 21206, count: 19987, rate: 94.30 },
-            { name: "Xã Long Sơn", pop: 14372, count: 13538, rate: 94.20 },
-            { name: "Phường Tam Thắng", pop: 62789, count: 58970, rate: 93.90 },
-            { name: "Đặc khu Côn Đảo", pop: 8025, count: 7147, rate: 89.10 },
-            { name: "Phường Rạch Dừa", pop: 69376, count: 60938, rate: 87.80 },
-            { name: "Xã Xuân Sơn", pop: 22788, count: 18338, rate: 80.50 },
-            { name: "Xã Châu Pha", pop: 23864, count: 19182, rate: 80.40 },
-            { name: "Xã Hồ Tràm", pop: 40989, count: 32894, rate: 80.30 },
-            { name: "Phường Tân Phước", pop: 26919, count: 21186, rate: 78.70 },
-            { name: "Xã Long Điền", pop: 42642, count: 33080, rate: 77.60 },
-            { name: "Xã Hòa Hội", pop: 32291, count: 25034, rate: 77.50 },
-            { name: "Xã Đất Đỏ", pop: 42312, count: 31791, rate: 75.10 },
-            { name: "Xã Hòa Hiệp", pop: 21469, count: 15757, rate: 73.40 },
-            { name: "Phường Bà Rịa", pop: 43562, count: 31923, rate: 73.30 },
-            { name: "Phường Tân Hải", pop: 26204, count: 18837, rate: 71.89 },
-            { name: "Phường Tam Long", pop: 42130, count: 29360, rate: 69.70 },
-            { name: "Xã Ngãi Giao", pop: 45906, count: 31764, rate: 69.20 },
-            { name: "Phường Phú Mỹ", pop: 105358, count: 72210, rate: 68.50 },
-            { name: "Xã Phước Hải", pop: 41097, count: 27888, rate: 67.90 },
-            { name: "Phường Hòa Bình", pop: 42786, count: 28668, rate: 67.00 },
-            { name: "Xã Xuyên Mộc", pop: 23580, count: 15612, rate: 66.20 },
-            { name: "Phường Long Hương", pop: 31752, count: 20669, rate: 65.10 },
-            { name: "Xã Bình Châu", pop: 24241, count: 15628, rate: 64.50 },
-            { name: "Xã Kim Long", pop: 30233, count: 19275, rate: 63.80 },
-            { name: "Xã Bàu Lâm", pop: 22677, count: 13871, rate: 61.20 },
-            { name: "Phường Vũng Tàu", pop: 123715, count: 74077, rate: 59.90 }
+            { name: "Phường Phước Thắng", pop: 36942, count: 47960, rate: 129.83 },
+            { name: "Xã Bình Giã", pop: 17891, count: 20408, rate: 114.10 },
+            { name: "Xã Nghĩa Thành", pop: 19152, count: 19964, rate: 104.20 },
+            { name: "Phường Tân Thành", pop: 23241, count: 23855, rate: 102.60 },
+            { name: "Xã Long Hải", pop: 84012, count: 80515, rate: 95.80 },
+            { name: "Xã Châu Đức", pop: 21206, count: 20278, rate: 95.60 },
+            { name: "Xã Long Sơn", pop: 14372, count: 13596, rate: 94.60 },
+            { name: "Đặc khu Côn Đảo", pop: 8025, count: 7173, rate: 89.40 },
+            { name: "Phường Tân Hải", pop: 26204, count: 18944, rate: 72.29 }
         ];
 
-        // 2. DỮ LIỆU TỶ LỆ 168 XÃ PHƯỜNG MỚI (CẬP NHẬT 15/12/2026 - ĐÃ SẮP XẾP GIẢM DẦN)
+        // Mẫu tỷ lệ đối chiếu 168 xã/phường (giảm dần, có cập nhật 129.83 và 72.29)
         var ALL_168_RATES = [
-            113.6, 113.0, 109.1, 107.8, 103.1, 101.6, 101.3, 97.2, 97.1, 96.2, 95.4, 95.0, 94.3, 94.2, 94.0, 93.9, 91.5, 89.6, 89.1, 88.7,
-            88.6, 87.9, 87.8, 87.8, 87.6, 87.6, 87.1, 85.6, 85.0, 84.9, 84.8, 84.0, 83.5, 83.4, 82.9, 81.4, 81.1, 80.7, 80.5, 80.4,
-            80.3, 80.0, 79.9, 78.7, 77.6, 77.5, 77.5, 77.4, 77.1, 76.9, 76.8, 76.8, 76.7, 76.7, 76.7, 76.5, 75.7, 75.5, 75.1, 74.8,
-            74.6, 74.5, 73.4, 73.4, 73.3, 72.5, 72.3, 72.0, 71.89, 71.7, 70.0, 69.7, 69.6, 69.6, 69.2, 69.1, 68.9, 68.9, 68.6, 68.5,
-            68.5, 68.4, 67.9, 67.9, 67.6, 67.4, 67.3, 67.0, 66.5, 66.2, 66.0, 65.9, 65.8, 65.6, 65.4, 65.3, 65.1, 64.9, 64.5, 64.1,
-            64.1, 63.8, 63.6, 63.3, 63.2, 63.2, 63.1, 62.8, 62.6, 62.6, 62.4, 61.5, 61.5, 61.2, 60.7, 60.3, 59.9, 59.9, 59.7, 59.3,
-            59.1, 58.9, 58.9, 58.1, 58.0, 57.5, 57.2, 57.2, 56.9, 56.8, 56.8, 56.8, 56.2, 55.9, 55.7, 55.4, 54.6, 54.3, 54.1, 53.9,
-            53.9, 53.7, 53.5, 53.1, 52.9, 52.9, 52.5, 52.2, 52.0, 51.3, 51.3, 51.1, 51.0, 50.3, 50.2, 49.7, 49.6, 49.6, 48.8, 48.5,
-            48.3, 46.8, 46.3, 46.1, 45.8, 45.7, 45.4, 44.0
+            129.83, 114.1, 112.8, 111.0, 106.7, 104.2, 102.7, 102.6, 102.1, 99.2, 98.5,
+            96.6, 95.9, 95.8, 95.6, 95.3, 94.7, 94.6, 93.7, 92.3, 91.5, 89.6, 89.4, 89.1,
+            88.8, 88.7, 88.1, 86.8, 86.1, 85.6, 84.9, 84.6, 84.4, 84.3, 83.7, 83.5, 83.0,
+            82.1, 82.0, 81.8, 81.5, 81.1, 80.8, 80.6, 79.8, 79.6, 79.5, 79.2, 78.7, 78.6,
+            78.4, 78.1, 77.7, 77.6, 77.3, 75.9, 75.6, 75.3, 75.1, 74.9, 74.6, 74.5, 74.0,
+            73.3, 72.29, 70.8, 70.5, 70.4, 70.2, 70.1, 70.0, 69.7, 69.5, 69.2, 68.8, 68.5,
+            68.2, 68.1, 67.2, 66.9, 66.7, 66.6, 65.7, 65.6, 65.4, 65.1, 64.8, 64.7, 64.6,
+            64.3, 64.2, 63.4, 63.3, 63.2, 62.9, 62.0, 61.3, 61.2, 61.1, 60.8, 60.5, 60.3,
+            59.7, 59.3, 58.9, 58.5, 58.4, 58.2, 58.1, 57.8, 56.3, 55.6, 55.5, 55.4, 54.9,
+            54.8, 54.7, 54.6, 54.1, 54.0, 53.8, 53.4, 53.2, 53.1, 52.8, 51.9, 51.2, 51.1,
+            50.3, 49.1, 48.6, 48.1, 47.3
         ];
 
         var DEFAULT_CENTER = [10.5150, 107.1200];
         var DEFAULT_ZOOM = 13;
 
-        var map = L.map('map', {zoomControl: false}).setView(DEFAULT_CENTER, DEFAULT_ZOOM);
-
-        var streetLayer = L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', { maxZoom: 20, attribution: '© Google Maps' }).addTo(map);
-        var satLayer = L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', { maxZoom: 20, attribution: '© Google Maps' });
-        var terrainLayer = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 17, attribution: '© OpenTopoMap' });
-
+        var map = L.map('map', { zoomControl: false }).setView(DEFAULT_CENTER, DEFAULT_ZOOM);
+        var streetLayer = L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', { maxZoom: 20 }).addTo(map);
+        var satLayer = L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', { maxZoom: 20 });
+        var terrainLayer = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 17 });
         var mapTileMode = 0;
+
         function toggleMapTile() {
             map.removeLayer(streetLayer); map.removeLayer(satLayer); map.removeLayer(terrainLayer);
             var btn = document.getElementById('btn-map-tile');
@@ -415,7 +299,6 @@
             else { map.addLayer(terrainLayer); btn.innerHTML = '<i class="fa-solid fa-mountain"></i> Địa hình'; }
         }
 
-        // 3. DỮ LIỆU 9 KHU PHỐ ĐỒNG BỘ TỔNG 18.837 CA / 26.204 DÂN (71,89%)
         var khuPhoData = [
             { name: "Phước Thành", center: [10.5420, 107.1350], polygon: [[10.5480, 107.1280], [10.5480, 107.1420], [10.5360, 107.1420], [10.5360, 107.1280]], numTongDan: 1249, numDaKham: 1249 },
             { name: "Đông Hải",    center: [10.5080, 107.1350], polygon: [[10.5130, 107.1280], [10.5130, 107.1420], [10.5030, 107.1420], [10.5030, 107.1280]], numTongDan: 2624, numDaKham: 2460 },
@@ -426,97 +309,76 @@
             { name: "Chu Hải",     center: [10.5000, 107.1200], polygon: [[10.5050, 107.1140], [10.5050, 107.1260], [10.4950, 107.1260], [10.4950, 107.1140]], numTongDan: 3655, numDaKham: 2410 },
             { name: "Phước Tấn",   center: [10.5320, 107.1220], polygon: [[10.5370, 107.1150], [10.5370, 107.1290], [10.5270, 107.1290], [10.5270, 107.1150]], numTongDan: 3655, numDaKham: 2212 },
             { name: "Phước Long",  center: [10.4900, 107.1020], polygon: [[10.4950, 107.0950], [10.4950, 107.1090], [10.4850, 107.1090], [10.4850, 107.0950]], numTongDan: 3404, numDaKham: 1619 }
-
         ];
 
         var mapLayersGroup = L.layerGroup().addTo(map);
         var rateChart = null;
         var warningKhuPhos = [];
+        var currentWarningIndex = 0;
 
         function renderAllSystem() {
             mapLayersGroup.clearLayers();
             warningKhuPhos = [];
 
-            var sumDaKham = 0;
-            var sumTongDan = 0;
-
             khuPhoData.forEach(kp => {
                 kp.activeDaKham = kp.numDaKham;
                 kp.activeDanSo = kp.numTongDan;
-                sumDaKham += kp.activeDaKham;
-                sumTongDan += kp.activeDanSo;
                 kp.tyleDaKham = kp.activeDanSo > 0 ? parseFloat(((kp.activeDaKham / kp.activeDanSo) * 100).toFixed(2)) : 0;
                 kp.numCanKham = Math.max(0, kp.activeDanSo - kp.activeDaKham);
             });
 
-            var tyLeChung = sumTongDan > 0 ? parseFloat(((sumDaKham / sumTongDan) * 100).toFixed(2)) : 0;
-
-            document.getElementById('txt-tong-da-kham').innerText = sumDaKham.toLocaleString('vi-VN');
-            document.getElementById('txt-tong-dan-so').innerText = sumTongDan.toLocaleString('vi-VN');
-            document.getElementById('txt-ty-le-chung').innerText = formatViRate(tyLeChung);
-            document.getElementById('input-rate-override').value = tyLeChung.toFixed(2);
-
-            updateComparisonStats(sumDaKham, tyLeChung);
+            document.getElementById('txt-tong-da-kham').innerText = OFFICIAL_WARD_COUNT.toLocaleString('vi-VN');
+            document.getElementById('txt-tong-dan-so').innerText = OFFICIAL_POP.toLocaleString('vi-VN');
+            document.getElementById('txt-ty-le-chung').innerText = formatViRate(BASELINE_RATE);
+            document.getElementById('input-rate-override').value = BASELINE_RATE.toFixed(2);
+            updateComparisonStats(OFFICIAL_WARD_COUNT, BASELINE_RATE);
 
             khuPhoData.sort((a, b) => b.tyleDaKham - a.tyleDaKham);
-
             khuPhoData.forEach((kp, index) => {
                 kp.hang = index + 1;
-                if (kp.hang <= 3) { kp.color = "#10b981"; }
-                else if (kp.hang <= 6) { kp.color = "#f59e0b"; }
-                else {
-                    kp.color = "#ef4444"; 
-                    warningKhuPhos.push(kp);
-                }
+                if (kp.hang <= 3) kp.color = "#10b981";
+                else if (kp.hang <= 6) kp.color = "#f59e0b";
+                else { kp.color = "#ef4444"; warningKhuPhos.push(kp); }
             });
 
             document.getElementById('warning-count').innerText = warningKhuPhos.length;
             document.getElementById('warning-banner').style.display = warningKhuPhos.length > 0 ? 'flex' : 'none';
 
-            khuPhoData.forEach(function(kp) {
+            khuPhoData.forEach(kp => {
                 var isWarningGroup = kp.hang > 6;
                 var poly = L.polygon(kp.polygon, {
                     color: kp.color, weight: isWarningGroup ? 3.5 : 2.5, opacity: 0.9,
                     fillColor: kp.color, fillOpacity: isWarningGroup ? 0.45 : 0.35,
                     dashArray: isWarningGroup ? '6, 6' : null
                 }).addTo(mapLayersGroup);
-
                 kp.polyInstance = poly;
 
-                var labelClass = 'khupho-badge' + (isWarningGroup ? ' label-warning' : '');
-                
                 var labelMarker = L.marker(kp.center, {
                     icon: L.divIcon({
-                        className: '', 
-                        html: `<div class="${labelClass}"><span>${kp.hang}</span> ${kp.name} ${isWarningGroup ? '⚠️' : ''}</div>`,
+                        className: '',
+                        html: `<div class="khupho-badge ${isWarningGroup ? 'label-warning' : ''}"><span>${kp.hang}</span> ${kp.name} ${isWarningGroup ? '⚠️' : ''}</div>`,
                         iconSize: [0, 0]
                     })
                 }).addTo(mapLayersGroup);
 
                 var popupContent = `
-                    <div style="font-size:12.5px; font-weight:800; border-bottom:2px solid #f1f5f9; padding-bottom:5px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center;">
-                        <span style="color:#0f172a;">KHU PHỐ ${kp.name}</span>
-                        <span style="background:${kp.color}; color:#fff; padding:2px 8px; border-radius:10px; font-size:10px; font-weight:800;">HẠNG ${kp.hang}</span>
+                    <div style="font-size:12.5px; font-weight:800; border-bottom:2px solid #f1f5f9; padding-bottom:5px; margin-bottom:6px; display:flex; justify-content:space-between;">
+                        <span>KHU PHỐ ${kp.name}</span>
+                        <span style="background:${kp.color}; color:#fff; padding:2px 8px; border-radius:10px; font-size:10px;">HẠNG ${kp.hang}</span>
                     </div>
-                    <div style="margin-bottom:3px; font-size:11.5px; color:#475569;">Tỷ lệ: <b style="color:${kp.color}; font-size:14px; margin-left:3px;">${formatViRate(kp.tyleDaKham)}</b></div>
-                    <div style="margin-bottom:5px; font-size:11.5px; color:#475569;">Dân số mục tiêu: <b style="color:#0f172a;">${kp.activeDanSo.toLocaleString('vi-VN')} người</b></div>
-                    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:6px 8px; margin-top:4px; font-size:11px;">
-                        <div style="color:#0284c7;">Đã khám: <b>${kp.activeDaKham.toLocaleString('vi-VN')} người</b></div>
-                        <div style="color:#ef4444; margin-top:3px;">Còn lại: <b>${kp.numCanKham.toLocaleString('vi-VN')} người</b></div>
-                    </div>
+                    <div style="font-size:11.5px;">Tỷ lệ: <b style="color:${kp.color}; font-size:14px;">${formatViRate(kp.tyleDaKham)}</b></div>
+                    <div style="font-size:11.5px;">Dân số: <b>${kp.activeDanSo.toLocaleString('vi-VN')}</b> | Đã khám: <b>${kp.activeDaKham.toLocaleString('vi-VN')}</b></div>
+                    <div style="font-size:11px; color:#ef4444; margin-top:4px;">Còn lại: <b>${kp.numCanKham.toLocaleString('vi-VN')} người</b></div>
                 `;
-
                 poly.bindPopup(popupContent);
                 labelMarker.bindPopup(popupContent);
-                labelMarker.on('click', function() { poly.openPopup(); map.flyTo(kp.center, 14); });
+                labelMarker.on('click', () => { poly.openPopup(); map.flyTo(kp.center, 14); });
             });
-
             updateChart();
         }
 
-        var currentWarningIndex = 0;
         function focusNextWarning() {
-            if (warningKhuPhos.length === 0) return;
+            if (!warningKhuPhos.length) return;
             var targetKp = warningKhuPhos[currentWarningIndex];
             map.flyTo(targetKp.center, 15);
             targetKp.polyInstance.openPopup();
@@ -525,87 +387,43 @@
 
         function manualUpdateRate(newRateVal) {
             var newRate = parseFloat(newRateVal) || 0;
-            var totalDan = khuPhoData.reduce((acc, cur) => acc + cur.activeDanSo, 0);
-            var newDaKham = Math.round(totalDan * (newRate / 100));
-
+            var newDaKham = Math.round(OFFICIAL_POP * (newRate / 100));
             document.getElementById('txt-tong-da-kham').innerText = newDaKham.toLocaleString('vi-VN');
             document.getElementById('txt-ty-le-chung').innerText = formatViRate(newRate);
             updateComparisonStats(newDaKham, newRate);
         }
 
         function updateComparisonStats(totalCount, rate) {
-            var currentRate = parseFloat(rate);
-            if (isNaN(currentRate)) currentRate = BASELINE_RATE;
-
-            var rank_brvt = 1;
-            BRVT_DATA.forEach(d => {
-                if (d.name !== "Phường Tân Hải" && d.rate > currentRate) {
-                    rank_brvt++;
-                }
-            });
-
-            var rank168 = 1;
-            ALL_168_RATES.forEach(r => {
-                if (r !== BASELINE_RATE && r > currentRate) {
-                    rank168++;
-                }
-            });
-
-            var topPercent = Math.round((rank168 / 168) * 100);
+            var currentRate = isNaN(parseFloat(rate)) ? BASELINE_RATE : parseFloat(rate);
+            var rankBrvt = BRVT_DATA.filter(d => d.name !== "Phường Tân Hải" && d.rate > currentRate).length + 1;
+            var rank168 = ALL_168_RATES.filter(r => r !== BASELINE_RATE && r > currentRate).length + 1;
 
             document.getElementById('cmp-rate-30').innerText = formatViRate(currentRate);
-            document.getElementById('cmp-rank-30').innerText = `Hạng ${rank_brvt} / ${BRVT_DATA.length}`;
-            
-            var grp30El = document.getElementById('cmp-group-30');
-            if (rank_brvt <= 10) {
-                grp30El.innerText = "Top Dẫn Đầu";
-                grp30El.style.color = "#10b981";
-            } else if (rank_brvt <= 20) {
-                grp30El.innerText = "Nhóm Khá";
-                grp30El.style.color = "#0284c7";
-            } else {
-                grp30El.innerText = "Nhóm Cần Tăng Tốc";
-                grp30El.style.color = "#f59e0b";
-            }
-
+            document.getElementById('cmp-rank-30').innerText = `Hạng ${rankBrvt} / ${BRVT_DATA.length} (mẫu rút gọn)`;
+            document.getElementById('cmp-group-30').innerText = rankBrvt <= 3 ? "Top Dẫn Đầu" : (rankBrvt <= 6 ? "Nhóm Khá" : "Nhóm Cần Tăng Tốc");
             document.getElementById('cmp-count-168').innerText = totalCount.toLocaleString('vi-VN') + " ca";
-            document.getElementById('cmp-rank-168').innerText = `Hạng ${rank168} / 168`;
-            document.getElementById('cmp-group-168').innerText = rank168 <= 84 ? `Top ${topPercent}% Tỷ Lệ Cao` : "Nhóm Dưới Trung Bình";
+            document.getElementById('cmp-rank-168').innerText = `Hạng ~${rank168} / 168 (mẫu dán)`;
+            document.getElementById('cmp-group-168').innerText = rank168 <= 84 ? "Nửa Trên" : "Nửa Dưới";
         }
 
         function updateChart() {
-            var labels = khuPhoData.map(d => `${d.hang}.${d.name}`);
-            var dataValues = khuPhoData.map(d => d.tyleDaKham);
-            var barColors = khuPhoData.map(d => d.color);
-
             var ctx = document.getElementById('rateChart').getContext('2d');
-            if (rateChart) { rateChart.destroy(); }
-
+            if (rateChart) rateChart.destroy();
             rateChart = new Chart(ctx, {
                 type: 'bar',
-                data: { labels: labels, datasets: [{ label: 'Tỷ lệ (%)', data: dataValues, backgroundColor: barColors, borderRadius: 6 }] },
+                data: {
+                    labels: khuPhoData.map(d => `${d.hang}.${d.name}`),
+                    datasets: [{ label: 'Tỷ lệ (%)', data: khuPhoData.map(d => d.tyleDaKham), backgroundColor: khuPhoData.map(d => d.color), borderRadius: 6 }]
+                },
                 options: {
                     responsive: true, maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            callbacks: {
-                                label: function(context) {
-                                    return 'Tỷ lệ hoàn thành: ' + formatViRate(context.parsed.y);
-                                }
-                            }
-                        }
-                    },
-                    scales: {
-                        y: { beginAtZero: true, max: 110, ticks: { color: '#64748b', font: { size: 9, family: 'Plus Jakarta Sans' }, callback: v => v + '%' }, grid: { color: 'rgba(226, 232, 240, 0.6)' } },
-                        x: { ticks: { color: '#0f172a', font: { size: 8.5, weight: '700', family: 'Plus Jakarta Sans' } }, grid: { display: false } }
-                    },
-                    onClick: (e, activeElements) => {
-                        if (activeElements.length > 0) {
-                            var index = activeElements[0].index;
-                            var targetKp = khuPhoData[index];
-                            map.flyTo(targetKp.center, 15);
-                            targetKp.polyInstance.openPopup();
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, max: 120, ticks: { callback: v => v + '%' } } },
+                    onClick: (e, els) => {
+                        if (els.length) {
+                            var kp = khuPhoData[els[0].index];
+                            map.flyTo(kp.center, 15);
+                            kp.polyInstance.openPopup();
                         }
                     }
                 }
@@ -613,41 +431,33 @@
         }
 
         function exportToCSV() {
-            var csv = "\uFEFF";
-            csv += "STT,Khu Phố,Dân Số,Đã Khám,Tỷ Lệ (%),Chỉ Tiêu Còn Lại\n";
+            var csv = "\uFEFFSTT,Khu Phố,Dân Số,Đã Khám,Tỷ Lệ (%),Chỉ Tiêu Còn Lại\n";
             khuPhoData.forEach(kp => {
                 csv += `${kp.hang},"${kp.name}",${kp.activeDanSo},${kp.activeDaKham},"${formatViRate(kp.tyleDaKham)}",${kp.numCanKham}\n`;
             });
-
             var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
             var link = document.createElement("a");
-            var url = URL.createObjectURL(blob);
-            link.setAttribute("href", url);
-            link.setAttribute("download", `Bao_Cao_Kham_Suc_Khoe_Tan_Hai_2026-12-15.csv`);
-            document.body.appendChild(link);
+            link.href = URL.createObjectURL(blob);
+            link.download = "Bao_Cao_Kham_Suc_Khoe_Tan_Hai_2026-12-25.csv";
             link.click();
-            document.body.removeChild(link);
         }
 
-        function togglePanel(panelId) {
-            var panel = document.getElementById(panelId);
-            var isHidden = panel.style.display === 'none' || panel.style.display === '';
+        function togglePanel(id) {
+            var el = document.getElementById(id);
+            var open = el.style.display !== 'block';
             document.querySelectorAll('.compare-modal').forEach(p => p.style.display = 'none');
-            if (isHidden) { panel.style.display = 'block'; }
+            if (open) el.style.display = 'block';
         }
 
         function toggleChart() {
-            var container = document.getElementById('chart-container');
-            var btn = document.getElementById('chart-toggle-btn');
-            if (container.style.display === 'none' || container.style.display === '') {
-                container.style.display = 'block'; btn.innerHTML = '<i class="fa-solid fa-xmark"></i> Đóng';
-            } else {
-                container.style.display = 'none'; btn.innerHTML = '<i class="fa-solid fa-chart-column"></i> Biểu đồ';
-            }
+            var c = document.getElementById('chart-container');
+            var b = document.getElementById('chart-toggle-btn');
+            var open = c.style.display !== 'block';
+            c.style.display = open ? 'block' : 'none';
+            b.innerHTML = open ? '<i class="fa-solid fa-xmark"></i> Đóng' : '<i class="fa-solid fa-chart-column"></i> Biểu đồ';
         }
 
         function resetMapView() { map.flyTo(DEFAULT_CENTER, DEFAULT_ZOOM); }
-
         renderAllSystem();
     </script>
 </body>
