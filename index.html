@@ -33,7 +33,7 @@
             overflow: hidden; height: 100dvh; width: 100vw;
         }
 
-        #map { height: 100%; width: 100%; z-index: 1; }
+        #map { position: fixed; inset: 0; height: 100%; width: 100%; z-index: 1; background: #cbd5e1; }
         .leaflet-div-icon { background: transparent !important; border: none !important; }
 
         ::-webkit-scrollbar { width: 6px; }
@@ -142,6 +142,11 @@
             font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap;
         }
 
+        .checkbox-row {
+            display: flex; align-items: center; gap: 6px;
+            font-size: 10.5px; font-weight: 700; color: #334155; margin-top: 8px;
+        }
+
         .khupho-badge {
             background: rgba(255, 255, 255, 0.96); border: 2px solid var(--primary-blue);
             border-radius: 18px; padding: 3px 8px; font-size: 10.5px; font-weight: 800; color: #0f172a;
@@ -181,6 +186,13 @@
             max-width: calc(100vw - 24px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         }
 
+        #toast-msg {
+            position: fixed; bottom: 96px; right: 16px; z-index: 1200;
+            background: #0f172a; color: #fff; padding: 8px 14px; border-radius: 14px;
+            font-size: 11px; font-weight: 700; display: none;
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.25);
+        }
+
         .popup-delta-form { display: flex; gap: 4px; margin-top: 8px; }
         .popup-delta-form input { width: 76px; padding: 4px 6px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 11px; font-weight: 700; }
         .popup-delta-form button { background: #0284c7; color: #fff; border: none; border-radius: 8px; padding: 4px 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
@@ -215,7 +227,7 @@
         <h3><i class="fa-solid fa-user-plus"></i> CẬP NHẬT SỐ ĐÃ KHÁM</h3>
 
         <div class="cmp-section-card">
-            <div class="cmp-title">CỘNG / TRỪ THEO KHU PHỐ (ĐỒNG BỘ TỔNG TOÀN PHƯỜNG)</div>
+            <div class="cmp-title">CỘNG / GÁN THEO KHU PHỐ</div>
             <div class="rate-input-card" style="margin-bottom:8px;">
                 <label for="kp-select">Khu phố:</label>
                 <select id="kp-select" onchange="syncKpEditor()"></select>
@@ -232,18 +244,26 @@
             <div class="inline-action-row">
                 <input type="number" id="kp-exact-input" min="0" step="1" placeholder="Tổng đã khám mới của khu phố">
             </div>
+            <label class="checkbox-row">
+                <input type="checkbox" id="sync-ward-with-kp" checked>
+                Đồng bộ chênh lệch vào Tổng tích lũy &amp; Tỷ lệ toàn phường
+            </label>
         </div>
 
         <div class="cmp-section-card">
-            <div class="cmp-title">GHI NHẬN PHÁT SINH "HÔM NAY" (CỘNG VÀO TỔNG PHƯỜNG)</div>
+            <div class="cmp-title">GHI NHẬN PHÁT SINH "HÔM NAY"</div>
             <div class="inline-action-row">
                 <input type="number" id="today-delta-input" step="1" value="1" placeholder="Số ca hôm nay">
                 <button type="button" style="background:#f59e0b; color:#fff;" onclick="addTodayCount()">+ Hôm nay</button>
             </div>
+            <label class="checkbox-row">
+                <input type="checkbox" id="sync-ward-with-today" checked>
+                Cộng luôn vào Tổng tích lũy toàn phường
+            </label>
         </div>
 
         <div class="cmp-section-card">
-            <div class="cmp-title">ĐẶT TRỰC TIẾP TỶ LỆ / TỔNG TÍCH LŨY TOÀN PHƯỜNG</div>
+            <div class="cmp-title">ĐẶT TRỰC TIẾP TỶ LỆ (%) TOÀN PHƯỜNG</div>
             <div class="rate-input-card" style="margin-bottom:0;">
                 <label for="input-rate-override">Tỷ lệ hoàn thành (%):</label>
                 <input type="number" id="input-rate-override" step="0.01" min="0" max="200" value="72.29" oninput="manualUpdateRate(this.value)">
@@ -263,7 +283,7 @@
         <h3><i class="fa-solid fa-sliders"></i> SO SÁNH TIẾN ĐỘ PHƯỜNG TÂN HẢI</h3>
 
         <div class="cmp-section-card">
-            <div class="cmp-title">SO VỚI NHÓM 30 XÃ PHƯỜNG BÀ RỊA - VŨNG TÀU SAU SÁP NHẬP (THEO TỶ LỆ % ĐÃ HOÀN THÀNH)</div>
+            <div class="cmp-title">SO VỚI 30 XÃ PHƯỜNG BÀ RỊA - VŨNG TÀU SAU SÁP NHẬP (THEO TỶ LỆ % ĐÃ HOÀN THÀNH)</div>
             <div class="cmp-row"><span>Tỷ lệ hoàn thành:</span> <b style="color:#0284c7;" id="cmp-rate-30">72,29%</b></div>
             <div class="cmp-row"><span>Vị trí BR-VT:</span> <b style="color:#0284c7;" id="cmp-rank-30">-</b></div>
             <div class="cmp-row"><span>Phân nhóm:</span> <b style="color:#0284c7;" id="cmp-group-30">-</b></div>
@@ -295,6 +315,7 @@
     </div>
 
     <div id="map"></div>
+    <div id="toast-msg" role="status"></div>
 
     <div id="footer-credits">
         <i class="fa-solid fa-hospital"></i> TRUNG TÂM CUNG ỨNG DỊCH VỤ CÔNG PHƯỜNG TÂN HẢI - BẢN ĐỒ GIÁM SÁT SỐ
@@ -316,7 +337,7 @@
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
-        const STORAGE_KEY = 'tan_hai_gis_state_v1';
+        const STORAGE_KEY = 'tan_hai_gis_state_v2';
         const OFFICIAL_WARD_COUNT = 18944;
         const OFFICIAL_POP = 26204;
         const BASELINE_RATE = Number(((OFFICIAL_WARD_COUNT / OFFICIAL_POP) * 100).toFixed(2));
@@ -362,9 +383,28 @@
         const DEFAULT_CENTER = [10.5150, 107.1200];
         const DEFAULT_ZOOM = 13;
 
-        let khuPhoData = structuredClone(INITIAL_KHU_PHO);
+        function cloneInitialKhuPho() {
+            return INITIAL_KHU_PHO.map(kp => ({
+                name: kp.name,
+                center: [kp.center[0], kp.center[1]],
+                polygon: kp.polygon.map(pt => [pt[0], pt[1]]),
+                numTongDan: kp.numTongDan,
+                numDaKham: kp.numDaKham
+            }));
+        }
+
+        let khuPhoData = cloneInitialKhuPho();
         let wardCount = OFFICIAL_WARD_COUNT;
         let todayCount = 0;
+        let toastTimer = null;
+
+        function showToast(text) {
+            const el = document.getElementById('toast-msg');
+            el.textContent = text;
+            el.style.display = 'block';
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2200);
+        }
 
         function loadState() {
             try {
@@ -395,33 +435,50 @@
         }
 
         function resetSavedData() {
-            localStorage.removeItem(STORAGE_KEY);
-            khuPhoData = structuredClone(INITIAL_KHU_PHO);
+            try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+            khuPhoData = cloneInitialKhuPho();
             wardCount = OFFICIAL_WARD_COUNT;
             todayCount = 0;
             renderAllSystem();
+            showToast('Đã khôi phục dữ liệu gốc');
         }
 
         function formatViRate(num) {
             return Number(num).toFixed(2).replace('.', ',') + '%';
         }
 
-        const map = L.map('map', { zoomControl: false }).setView(DEFAULT_CENTER, DEFAULT_ZOOM);
-        const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map);
-        const satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: '&copy; Esri' });
-        const terrainLayer = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 17, attribution: '&copy; OpenTopoMap' });
-        const layers = [osmLayer, satLayer, terrainLayer];
+        let map = null;
+        let mapLayersGroup = null;
+        let layers = [];
         const layerLabels = ['Hành chính', 'Vệ tinh', 'Địa hình'];
         let mapTileMode = 0;
 
+        function initMap() {
+            if (typeof L === 'undefined') {
+                showToast('Không tải được thư viện Leaflet');
+                return;
+            }
+            map = L.map('map', { zoomControl: false }).setView(DEFAULT_CENTER, DEFAULT_ZOOM);
+
+            const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' });
+            const satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: '&copy; Esri' });
+            const terrainLayer = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 17, attribution: '&copy; OpenTopoMap' });
+
+            layers = [osmLayer, satLayer, terrainLayer];
+            osmLayer.addTo(map);
+            mapLayersGroup = L.layerGroup().addTo(map);
+
+            setTimeout(() => map.invalidateSize(), 200);
+        }
+
         function toggleMapTile() {
+            if (!map || !layers.length) return;
             map.removeLayer(layers[mapTileMode]);
             mapTileMode = (mapTileMode + 1) % layers.length;
             map.addLayer(layers[mapTileMode]);
             document.getElementById('btn-map-tile').innerHTML = `<i class="fa-solid fa-layer-group"></i> ${layerLabels[mapTileMode]}`;
         }
 
-        const mapLayersGroup = L.layerGroup().addTo(map);
         let rateChart = null;
         let warningKhuPhos = [];
         let currentWarningIndex = 0;
@@ -459,12 +516,13 @@
             const name = document.getElementById('kp-select').value;
             const kp = khuPhoData.find(k => k.name === name);
             if (!kp) return;
+            const rate = kp.numTongDan > 0 ? Number(((kp.numDaKham / kp.numTongDan) * 100).toFixed(2)) : 0;
             document.getElementById('kp-current-info').textContent = `${kp.numDaKham.toLocaleString('vi-VN')} / ${kp.numTongDan.toLocaleString('vi-VN')}`;
-            document.getElementById('kp-current-rate').textContent = formatViRate(kp.tyleDaKham || 0);
+            document.getElementById('kp-current-rate').textContent = formatViRate(rate);
             document.getElementById('kp-exact-input').value = kp.numDaKham;
         }
 
-        function addExaminedCount(name, delta) {
+        function addExaminedCount(name, delta, syncWardOverride) {
             const add = Math.round(Number(delta));
             if (!Number.isFinite(add) || add === 0) return;
             const kp = khuPhoData.find(item => item.name === name);
@@ -474,11 +532,20 @@
             kp.numDaKham = Math.max(0, kp.numDaKham + add);
             const actualDiff = kp.numDaKham - prev;
 
-            wardCount = Math.max(0, wardCount + actualDiff);
-            if (actualDiff > 0) todayCount += actualDiff;
+            const syncWard = typeof syncWardOverride === 'boolean'
+                ? syncWardOverride
+                : document.getElementById('sync-ward-with-kp').checked;
+
+            if (syncWard) {
+                wardCount = Math.max(0, wardCount + actualDiff);
+            }
+            if (actualDiff > 0) {
+                todayCount += actualDiff;
+            }
 
             saveState();
             renderAllSystem();
+            showToast(`KP ${kp.name}: ${kp.numDaKham.toLocaleString('vi-VN')} ca (${formatViRate((kp.numDaKham / kp.numTongDan) * 100)})`);
         }
 
         function setExaminedCount(name, exactVal) {
@@ -489,11 +556,17 @@
 
             const diff = next - kp.numDaKham;
             kp.numDaKham = next;
-            wardCount = Math.max(0, wardCount + diff);
-            if (diff > 0) todayCount += diff;
+
+            if (document.getElementById('sync-ward-with-kp').checked) {
+                wardCount = Math.max(0, wardCount + diff);
+            }
+            if (diff > 0) {
+                todayCount += diff;
+            }
 
             saveState();
             renderAllSystem();
+            showToast(`Đã gán KP ${kp.name}: ${next.toLocaleString('vi-VN')} ca`);
         }
 
         function applyKpDelta() {
@@ -512,20 +585,24 @@
             const delta = Math.round(Number(document.getElementById('today-delta-input').value));
             if (!Number.isFinite(delta) || delta === 0) return;
             todayCount = Math.max(0, todayCount + delta);
-            wardCount = Math.max(0, wardCount + delta);
+            if (document.getElementById('sync-ward-with-today').checked) {
+                wardCount = Math.max(0, wardCount + delta);
+            }
             saveState();
             renderAllSystem();
+            showToast(`Hôm nay: +${delta} ca`);
         }
 
-        function applyPopupDelta(name) {
-            const input = document.getElementById(`popup-delta-${CSS.escape(name)}`);
+        function applyPopupDelta(encodedName) {
+            const name = decodeURIComponent(encodedName);
+            const input = document.getElementById(`popup-delta-${encodedName}`);
             if (!input) return;
-            addExaminedCount(name, input.value);
+            addExaminedCount(name, input.value, true);
         }
 
         function renderAllSystem() {
-            mapLayersGroup.clearLayers();
             warningKhuPhos = [];
+            currentWarningIndex = 0;
 
             let sumKhuPhoDaKham = 0;
             khuPhoData.forEach(kp => {
@@ -559,41 +636,44 @@
             document.getElementById('warning-count').innerText = warningKhuPhos.length;
             document.getElementById('warning-banner').style.display = warningKhuPhos.length > 0 ? 'flex' : 'none';
 
-            khuPhoData.forEach(kp => {
-                const isWarningGroup = kp.hang > 6;
-                const poly = L.polygon(kp.polygon, {
-                    color: kp.color, weight: isWarningGroup ? 3.5 : 2.5, opacity: 0.9,
-                    fillColor: kp.color, fillOpacity: isWarningGroup ? 0.45 : 0.35,
-                    dashArray: isWarningGroup ? '6, 6' : null
-                }).addTo(mapLayersGroup);
-                kp.polyInstance = poly;
+            if (map && mapLayersGroup) {
+                mapLayersGroup.clearLayers();
+                khuPhoData.forEach(kp => {
+                    const isWarningGroup = kp.hang > 6;
+                    const poly = L.polygon(kp.polygon, {
+                        color: kp.color, weight: isWarningGroup ? 3.5 : 2.5, opacity: 0.9,
+                        fillColor: kp.color, fillOpacity: isWarningGroup ? 0.45 : 0.35,
+                        dashArray: isWarningGroup ? '6, 6' : null
+                    }).addTo(mapLayersGroup);
+                    kp.polyInstance = poly;
 
-                const labelMarker = L.marker(kp.center, {
-                    icon: L.divIcon({
-                        className: '',
-                        html: `<div class="khupho-badge ${isWarningGroup ? 'label-warning' : ''}"><span>${kp.hang}</span> ${kp.name} ${isWarningGroup ? '⚠️' : ''}</div>`,
-                        iconSize: [0, 0]
-                    })
-                }).addTo(mapLayersGroup);
+                    const labelMarker = L.marker(kp.center, {
+                        icon: L.divIcon({
+                            className: '',
+                            html: `<div class="khupho-badge ${isWarningGroup ? 'label-warning' : ''}"><span>${kp.hang}</span> ${kp.name} ${isWarningGroup ? '⚠️' : ''}</div>`,
+                            iconSize: [0, 0]
+                        })
+                    }).addTo(mapLayersGroup);
 
-                const safeId = CSS.escape(kp.name);
-                const popupContent = `
-                    <div style="font-size:12.5px; font-weight:800; border-bottom:2px solid #f1f5f9; padding-bottom:5px; margin-bottom:6px; display:flex; justify-content:space-between;">
-                        <span>KHU PHỐ ${kp.name}</span>
-                        <span style="background:${kp.color}; color:#fff; padding:2px 8px; border-radius:10px; font-size:10px;">HẠNG ${kp.hang}</span>
-                    </div>
-                    <div style="font-size:11.5px;">Tỷ lệ: <b style="color:${kp.color}; font-size:14px;">${formatViRate(kp.tyleDaKham)}</b></div>
-                    <div style="font-size:11.5px;">Dân số: <b>${kp.activeDanSo.toLocaleString('vi-VN')}</b> | Đã khám: <b>${kp.activeDaKham.toLocaleString('vi-VN')}</b></div>
-                    <div style="font-size:11px; color:#ef4444; margin-top:4px;">Còn lại: <b>${kp.numCanKham.toLocaleString('vi-VN')} người</b></div>
-                    <div class="popup-delta-form">
-                        <input id="popup-delta-${safeId}" type="number" value="10" step="1" aria-label="Số ca cộng thêm">
-                        <button type="button" onclick="applyPopupDelta('${kp.name.replace(/'/g, "\\'")}')">+ Cộng</button>
-                    </div>
-                `;
-                poly.bindPopup(popupContent);
-                labelMarker.bindPopup(popupContent);
-                labelMarker.on('click', () => { poly.openPopup(); map.flyTo(kp.center, 14); });
-            });
+                    const encodedName = encodeURIComponent(kp.name);
+                    const popupContent = `
+                        <div style="font-size:12.5px; font-weight:800; border-bottom:2px solid #f1f5f9; padding-bottom:5px; margin-bottom:6px; display:flex; justify-content:space-between;">
+                            <span>KHU PHỐ ${kp.name}</span>
+                            <span style="background:${kp.color}; color:#fff; padding:2px 8px; border-radius:10px; font-size:10px;">HẠNG ${kp.hang}</span>
+                        </div>
+                        <div style="font-size:11.5px;">Tỷ lệ: <b style="color:${kp.color}; font-size:14px;">${formatViRate(kp.tyleDaKham)}</b></div>
+                        <div style="font-size:11.5px;">Dân số: <b>${kp.activeDanSo.toLocaleString('vi-VN')}</b> | Đã khám: <b>${kp.activeDaKham.toLocaleString('vi-VN')}</b></div>
+                        <div style="font-size:11px; color:#ef4444; margin-top:4px;">Còn lại: <b>${kp.numCanKham.toLocaleString('vi-VN')} người</b></div>
+                        <div class="popup-delta-form">
+                            <input id="popup-delta-${encodedName}" type="number" value="10" step="1" aria-label="Số ca cộng thêm">
+                            <button type="button" onclick="applyPopupDelta('${encodedName}')">+ Cộng</button>
+                        </div>
+                    `;
+                    poly.bindPopup(popupContent);
+                    labelMarker.bindPopup(popupContent);
+                    labelMarker.on('click', () => { poly.openPopup(); map.flyTo(kp.center, 14); });
+                });
+            }
 
             populateKpSelect();
             updateChart();
@@ -601,10 +681,10 @@
         }
 
         function focusNextWarning() {
-            if (!warningKhuPhos.length) return;
+            if (!warningKhuPhos.length || !map) return;
             const targetKp = warningKhuPhos[currentWarningIndex];
             map.flyTo(targetKp.center, 15);
-            targetKp.polyInstance.openPopup();
+            if (targetKp.polyInstance) targetKp.polyInstance.openPopup();
             currentWarningIndex = (currentWarningIndex + 1) % warningKhuPhos.length;
         }
 
@@ -638,7 +718,9 @@
         }
 
         function updateChart() {
-            const ctx = document.getElementById('rateChart').getContext('2d');
+            const canvas = document.getElementById('rateChart');
+            if (!canvas || typeof Chart === 'undefined') return;
+            const ctx = canvas.getContext('2d');
             if (rateChart) rateChart.destroy();
             const maxRate = Math.max(100, ...khuPhoData.map(d => d.tyleDaKham));
             rateChart = new Chart(ctx, {
@@ -652,10 +734,10 @@
                     plugins: { legend: { display: false } },
                     scales: { y: { beginAtZero: true, suggestedMax: maxRate, ticks: { callback: v => v + '%' } } },
                     onClick: (e, els) => {
-                        if (els.length) {
+                        if (els.length && map) {
                             const kp = khuPhoData[els[0].index];
                             map.flyTo(kp.center, 15);
-                            kp.polyInstance.openPopup();
+                            if (kp.polyInstance) kp.polyInstance.openPopup();
                         }
                     }
                 }
@@ -695,10 +777,17 @@
             b.innerHTML = open ? '<i class="fa-solid fa-xmark"></i> Đóng' : '<i class="fa-solid fa-chart-column"></i> Biểu đồ';
         }
 
-        function resetMapView() { map.flyTo(DEFAULT_CENTER, DEFAULT_ZOOM); }
-        window.addEventListener('resize', syncHeaderOffset);
+        function resetMapView() {
+            if (map) map.flyTo(DEFAULT_CENTER, DEFAULT_ZOOM);
+        }
+
+        window.addEventListener('resize', () => {
+            syncHeaderOffset();
+            if (map) map.invalidateSize();
+        });
 
         loadState();
+        initMap();
         renderAllSystem();
     </script>
 </body>
