@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Hệ Thống Bản Đồ Y Tế Smart GIS - Phường Tân Hải</title>
 
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -21,7 +21,6 @@
             --glass-bg: rgba(255, 255, 255, 0.94);
             --glass-border: rgba(255, 255, 255, 0.7);
             --shadow-lg: 0 20px 40px -15px rgba(0, 0, 0, 0.15);
-            --header-bottom: 142px;
         }
 
         *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -30,10 +29,10 @@
             margin: 0; padding: 0;
             font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
             background-color: var(--bg-dark); color: #1e293b;
-            overflow: hidden; height: 100dvh; width: 100vw;
+            overflow: hidden; height: 100vh; width: 100vw;
         }
 
-        #map { position: fixed; inset: 0; height: 100%; width: 100%; z-index: 1; background: #cbd5e1; }
+        #map { height: 100vh; width: 100%; z-index: 1; }
         .leaflet-div-icon { background: transparent !important; border: none !important; }
 
         ::-webkit-scrollbar { width: 6px; }
@@ -42,11 +41,11 @@
         ::-webkit-scrollbar-thumb:hover { background: rgba(2, 132, 199, 0.6); }
 
         #header {
-            position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+            position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
             z-index: 1000;
             background: var(--glass-bg);
             backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-            padding: 12px 16px; text-align: center;
+            padding: 12px 18px; text-align: center;
             border-radius: 20px;
             box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.9);
             border: 1px solid var(--glass-border);
@@ -54,7 +53,7 @@
         }
 
         #header h1 {
-            margin: 0; font-size: clamp(12.5px, 2.2vw, 15px); font-weight: 800; letter-spacing: 0.4px;
+            margin: 0; font-size: 14px; font-weight: 800; letter-spacing: 0.4px;
             background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
             -webkit-background-clip: text; -webkit-text-fill-color: transparent;
             text-transform: uppercase;
@@ -63,60 +62,55 @@
         #header p { margin: 3px 0 0 0; font-size: 10.5px; color: #64748b; font-weight: 700; }
 
         .stats-summary {
-            display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
+            display: flex; gap: 6px; justify-content: center;
             margin-top: 8px; padding-top: 8px;
             border-top: 1px solid rgba(226, 232, 240, 0.8);
         }
 
         .stat-card {
-            background: rgba(255, 255, 255, 0.75); padding: 5px 6px;
+            background: rgba(255, 255, 255, 0.7); padding: 5px 8px;
             border-radius: 12px; border: 1px solid rgba(226, 232, 240, 0.9);
-            font-size: 10px; color: #475569; font-weight: 700; text-align: center;
-            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            font-size: 10px; color: #475569; font-weight: 700; flex: 1; text-align: center;
         }
 
-        .stat-card b { font-size: 12px; font-weight: 800; margin-left: 2px; }
+        .stat-card b { font-size: 12.5px; font-weight: 800; margin-left: 2px; }
 
         #warning-banner {
-            position: absolute; top: var(--header-bottom); left: 50%; transform: translateX(-50%);
+            position: absolute; top: 145px; left: 50%; transform: translateX(-50%);
             z-index: 1000;
-            background: rgba(254, 242, 242, 0.96); border: 1px solid #fca5a5;
-            padding: 6px 14px; border-radius: 30px;
-            display: none; align-items: center; gap: 10px;
+            background: rgba(254, 242, 242, 0.95); border: 1px solid #fca5a5;
+            padding: 7px 16px; border-radius: 30px;
+            display: flex; align-items: center; gap: 10px;
             font-size: 11px; color: #991b1b; font-weight: 800;
-            max-width: calc(100% - 24px);
-            box-shadow: 0 10px 25px -10px rgba(153, 27, 27, 0.35);
         }
 
         #warning-banner .btn-focus {
             background: linear-gradient(135deg, #ef4444, #dc2626); color: white; border: none;
             padding: 4px 12px; border-radius: 20px; font-size: 10px; font-weight: 800; cursor: pointer;
-            white-space: nowrap;
         }
 
-        .side-modal {
-            position: absolute; top: var(--header-bottom); right: 16px;
+        .compare-modal {
+            position: absolute; top: 88px; right: 16px;
             z-index: 1001; width: calc(100vw - 32px); max-width: 450px;
-            background: rgba(255, 255, 255, 0.98);
+            background: rgba(255, 255, 255, 0.97);
             border-radius: 24px; padding: 18px 16px;
             box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-            display: none; max-height: calc(100dvh - 190px); overflow-y: auto;
+            display: none; max-height: calc(100vh - 110px); overflow-y: auto;
         }
 
-        .side-modal h3 { margin: 0 0 12px 0; font-size: 12px; font-weight: 800; color: var(--primary-blue); text-align: center; }
+        .compare-modal h3 { margin: 0 0 12px 0; font-size: 12px; font-weight: 800; color: var(--primary-blue); text-align: center; }
 
         .rate-input-card {
             background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
             border: 1px solid #7dd3fc; border-radius: 14px; padding: 10px 14px; margin-bottom: 12px;
-            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            display: flex; align-items: center; justify-content: space-between;
         }
 
         .rate-input-card label { font-size: 11px; font-weight: 800; color: #0369a1; }
-        .rate-input-card input, .rate-input-card select {
-            padding: 5px 8px; border: 2px solid var(--primary-blue); border-radius: 10px;
-            font-size: 12px; font-weight: 800; color: #0369a1; background: #fff;
+        .rate-input-card input {
+            width: 85px; padding: 5px 8px; border: 2px solid var(--primary-blue); border-radius: 10px;
+            font-size: 13px; font-weight: 800; text-align: center; color: #0369a1; background: #fff;
         }
-        .rate-input-card input[type="number"] { width: 96px; text-align: center; }
 
         .cmp-section-card {
             background: #f8fafc; border: 1px solid #e2e8f0;
@@ -124,7 +118,7 @@
         }
 
         .cmp-section-card .cmp-title { font-size: 10px; font-weight: 800; color: #0f172a; margin-bottom: 6px; }
-        .cmp-row { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 5px; font-size: 11px; }
+        .cmp-row { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 11px; }
         .cmp-row span { color: #64748b; font-weight: 600; }
 
         .btn-action-modal {
@@ -132,48 +126,31 @@
             font-size: 11px; font-weight: 800; cursor: pointer; margin-top: 6px;
         }
 
-        .inline-action-row { display: flex; gap: 6px; margin-top: 8px; }
-        .inline-action-row input {
-            flex: 1; min-width: 0; padding: 8px 10px; border: 1.5px solid #cbd5e1;
-            border-radius: 14px; font-size: 12px; font-weight: 700;
-        }
-        .inline-action-row button {
-            border: none; padding: 8px 12px; border-radius: 14px;
-            font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap;
-        }
-
-        .checkbox-row {
-            display: flex; align-items: center; gap: 6px;
-            font-size: 10.5px; font-weight: 700; color: #334155; margin-top: 8px;
-        }
-
         .khupho-badge {
-            background: rgba(255, 255, 255, 0.96); border: 2px solid var(--primary-blue);
+            background: rgba(255, 255, 255, 0.95); border: 2px solid var(--primary-blue);
             border-radius: 18px; padding: 3px 8px; font-size: 10.5px; font-weight: 800; color: #0f172a;
             white-space: nowrap; display: inline-flex; align-items: center; gap: 5px;
             cursor: pointer; transform: translate(-50%, -50%);
-            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
         }
 
         .khupho-badge span { background: var(--primary-blue); color: #fff; border-radius: 10px; padding: 1px 6px; font-size: 9.5px; }
         .khupho-badge.label-warning { border-color: var(--danger-red) !important; background: #fef2f2 !important; color: #991b1b !important; }
         .khupho-badge.label-warning span { background: var(--danger-red) !important; }
 
-        .controls-group { position: absolute; bottom: 44px; left: 16px; z-index: 1000; display: flex; gap: 6px; flex-wrap: wrap; }
+        .controls-group { position: absolute; bottom: 20px; left: 16px; z-index: 1000; display: flex; gap: 6px; flex-wrap: wrap; }
         .btn-custom {
             background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
-            color: white; border: none; padding: 9px 14px; border-radius: 20px;
+            color: white; border: none; padding: 9px 15px; border-radius: 20px;
             font-size: 11px; font-weight: 800; cursor: pointer;
-            box-shadow: 0 8px 20px -8px rgba(2, 132, 199, 0.6);
         }
 
-        .btn-secondary-custom { background: rgba(255, 255, 255, 0.94); color: #334155; border: 1px solid #cbd5e1; box-shadow: none; }
+        .btn-secondary-custom { background: rgba(255, 255, 255, 0.9); color: #334155; border: 1px solid #cbd5e1; }
 
         #chart-container {
-            position: absolute; bottom: 96px; left: 16px; z-index: 1000;
-            width: calc(100vw - 32px); max-width: 440px; height: 310px;
-            background: rgba(255, 255, 255, 0.96); border-radius: 20px; padding: 14px;
-            display: none; box-shadow: var(--shadow-lg);
+            position: absolute; bottom: 70px; left: 16px; z-index: 1000;
+            width: calc(100vw - 32px); max-width: 440px; height: 320px;
+            background: rgba(255, 255, 255, 0.95); border-radius: 20px; padding: 14px;
+            display: none;
         }
 
         #chart-container h4 { margin: 0 0 6px 0; font-size: 11px; font-weight: 800; color: var(--primary-blue); text-align: center; }
@@ -181,26 +158,8 @@
 
         #footer-credits {
             position: absolute; bottom: 10px; right: 12px; z-index: 1000;
-            background: rgba(255, 255, 255, 0.92); padding: 5px 12px; border-radius: 20px;
+            background: rgba(255, 255, 255, 0.9); padding: 5px 12px; border-radius: 20px;
             font-size: 9.5px; font-weight: 800; color: var(--primary-blue); pointer-events: none;
-            max-width: calc(100vw - 24px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-        }
-
-        #toast-msg {
-            position: fixed; bottom: 96px; right: 16px; z-index: 1200;
-            background: #0f172a; color: #fff; padding: 8px 14px; border-radius: 14px;
-            font-size: 11px; font-weight: 700; display: none;
-            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.25);
-        }
-
-        .popup-delta-form { display: flex; gap: 4px; margin-top: 8px; }
-        .popup-delta-form input { width: 76px; padding: 4px 6px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 11px; font-weight: 700; }
-        .popup-delta-form button { background: #0284c7; color: #fff; border: none; border-radius: 8px; padding: 4px 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
-
-        @media (max-width: 640px) {
-            .stats-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            .controls-group { bottom: 42px; left: 12px; right: 12px; }
-            .side-modal { right: 12px; left: 12px; width: auto; }
         }
     </style>
 </head>
@@ -218,72 +177,21 @@
         </div>
     </div>
 
-    <div id="warning-banner" role="status" aria-live="polite">
+    <div id="warning-banner">
         <span><i class="fa-solid fa-triangle-exclamation" style="color:#ef4444;"></i> Cảnh báo: <b id="warning-count">0</b> khu phố cần đẩy mạnh tiến độ!</span>
-        <button type="button" class="btn-focus" onclick="focusNextWarning()">Xem ngay</button>
+        <button class="btn-focus" onclick="focusNextWarning()">Xem ngay</button>
     </div>
 
-    <div id="update-panel" class="side-modal" role="dialog" aria-label="Cập nhật số đã khám">
-        <h3><i class="fa-solid fa-user-plus"></i> CẬP NHẬT SỐ ĐÃ KHÁM</h3>
-
-        <div class="cmp-section-card">
-            <div class="cmp-title">CỘNG / GÁN THEO KHU PHỐ</div>
-            <div class="rate-input-card" style="margin-bottom:8px;">
-                <label for="kp-select">Khu phố:</label>
-                <select id="kp-select" onchange="syncKpEditor()"></select>
-            </div>
-            <div class="cmp-row">
-                <span>Hiện tại: <b id="kp-current-info">-</b></span>
-                <span>Tỷ lệ: <b id="kp-current-rate">-</b></span>
-            </div>
-            <div class="inline-action-row">
-                <input type="number" id="kp-delta-input" step="1" value="10" placeholder="VD: 10 hoặc -5">
-                <button type="button" style="background:#0284c7; color:#fff;" onclick="applyKpDelta()">Cộng thêm</button>
-                <button type="button" style="background:#e2e8f0; color:#0f172a;" onclick="applyKpExact()">Gán số</button>
-            </div>
-            <div class="inline-action-row">
-                <input type="number" id="kp-exact-input" min="0" step="1" placeholder="Tổng đã khám mới của khu phố">
-            </div>
-            <label class="checkbox-row">
-                <input type="checkbox" id="sync-ward-with-kp" checked>
-                Đồng bộ chênh lệch vào Tổng tích lũy &amp; Tỷ lệ toàn phường
-            </label>
-        </div>
-
-        <div class="cmp-section-card">
-            <div class="cmp-title">GHI NHẬN PHÁT SINH "HÔM NAY"</div>
-            <div class="inline-action-row">
-                <input type="number" id="today-delta-input" step="1" value="1" placeholder="Số ca hôm nay">
-                <button type="button" style="background:#f59e0b; color:#fff;" onclick="addTodayCount()">+ Hôm nay</button>
-            </div>
-            <label class="checkbox-row">
-                <input type="checkbox" id="sync-ward-with-today" checked>
-                Cộng luôn vào Tổng tích lũy toàn phường
-            </label>
-        </div>
-
-        <div class="cmp-section-card">
-            <div class="cmp-title">ĐẶT TRỰC TIẾP TỶ LỆ (%) TOÀN PHƯỜNG</div>
-            <div class="rate-input-card" style="margin-bottom:0;">
-                <label for="input-rate-override">Tỷ lệ hoàn thành (%):</label>
-                <input type="number" id="input-rate-override" step="0.01" min="0" max="200" value="72.29" oninput="manualUpdateRate(this.value)">
-            </div>
-        </div>
-
-        <button type="button" class="btn-action-modal" style="background:#fef2f2; color:#991b1b; border:1px solid #fecaca;" onclick="resetSavedData()">
-            <i class="fa-solid fa-rotate-left"></i> Khôi phục dữ liệu gốc
-        </button>
-
-        <button type="button" class="btn-action-modal" style="background:#f1f5f9; color:#475569; border:1px solid #cbd5e1;" onclick="togglePanel('update-panel')">
-            <i class="fa-solid fa-xmark"></i> Đóng
-        </button>
-    </div>
-
-    <div id="compare-panel" class="side-modal" role="dialog" aria-label="Bảng so sánh tiến độ">
+    <div id="compare-panel" class="compare-modal">
         <h3><i class="fa-solid fa-sliders"></i> SO SÁNH TIẾN ĐỘ PHƯỜNG TÂN HẢI</h3>
 
+        <div class="rate-input-card">
+            <label>Tỷ lệ hoàn thành (%):</label>
+            <input type="number" id="input-rate-override" step="0.01" value="72.29" oninput="manualUpdateRate(this.value)">
+        </div>
+
         <div class="cmp-section-card">
-            <div class="cmp-title">SO VỚI 30 XÃ PHƯỜNG BÀ RỊA - VŨNG TÀU SAU SÁP NHẬP (THEO TỶ LỆ % ĐÃ HOÀN THÀNH)</div>
+            <div class="cmp-title">SO VỚI NHÓM 30 XÃ/PHƯỜNG BÀ RỊA - VŨNG TÀU SAU SÁP NHẬP (THEO TỶ LỆ % ĐÃ HOÀN THÀNH)</div>
             <div class="cmp-row"><span>Tỷ lệ hoàn thành:</span> <b style="color:#0284c7;" id="cmp-rate-30">72,29%</b></div>
             <div class="cmp-row"><span>Vị trí BR-VT:</span> <b style="color:#0284c7;" id="cmp-rank-30">-</b></div>
             <div class="cmp-row"><span>Phân nhóm:</span> <b style="color:#0284c7;" id="cmp-group-30">-</b></div>
@@ -291,7 +199,7 @@
         </div>
 
         <div class="cmp-section-card">
-            <div class="cmp-title">SO VỚI 168 XÃ PHƯỜNG THÀNH PHỐ HỒ CHÍ MINH (THEO TỶ LỆ % ĐÃ HOÀN THÀNH)</div>
+            <div class="cmp-title">SO VỚI 168 XÃ/PHƯỜNG THÀNH PHỐ HỒ CHÍ MINH (THEO TỶ LỆ % ĐÃ HOÀN THÀNH)</div>
             <div class="cmp-row"><span>Tổng tích lũy:</span> <b style="color:#0284c7;" id="cmp-count-168">18.944 ca</b></div>
             <div class="cmp-row"><span>Vị trí tỷ lệ (%):</span> <b style="color:#0284c7;" id="cmp-rank-168">-</b></div>
             <div class="cmp-row"><span>Phân nhóm thi đua:</span> <b style="color:#10b981;" id="cmp-group-168">-</b></div>
@@ -305,56 +213,48 @@
             <div class="cmp-row"><span>Chất lượng dữ liệu:</span> <b style="color:#10b981;">Đạt chuẩn 100% (0 hồ sơ lỗi)</b></div>
         </div>
 
-        <button type="button" class="btn-action-modal" style="background: linear-gradient(135deg, #10b981, #059669); color: white;" onclick="exportToCSV()">
+        <button class="btn-action-modal" style="background: linear-gradient(135deg, #10b981, #059669); color: white;" onclick="exportToCSV()">
             <i class="fa-solid fa-file-excel"></i> Xuất Báo Cáo Excel (CSV)
         </button>
 
-        <button type="button" class="btn-action-modal" style="background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1;" onclick="togglePanel('compare-panel')">
+        <button class="btn-action-modal" style="background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1;" onclick="togglePanel('compare-panel')">
             <i class="fa-solid fa-xmark"></i> Đóng Bảng So Sánh
         </button>
     </div>
 
     <div id="map"></div>
-    <div id="toast-msg" role="status"></div>
 
     <div id="footer-credits">
         <i class="fa-solid fa-hospital"></i> TRUNG TÂM CUNG ỨNG DỊCH VỤ CÔNG PHƯỜNG TÂN HẢI - BẢN ĐỒ GIÁM SÁT SỐ
     </div>
 
     <div class="controls-group">
-        <button type="button" class="btn-custom" onclick="togglePanel('update-panel')"><i class="fa-solid fa-user-plus"></i> Cập nhật</button>
-        <button type="button" id="chart-toggle-btn" class="btn-custom" onclick="toggleChart()"><i class="fa-solid fa-chart-column"></i> Biểu đồ</button>
-        <button type="button" class="btn-custom" onclick="togglePanel('compare-panel')"><i class="fa-solid fa-trophy"></i> Bảng So Sánh</button>
-        <button type="button" class="btn-custom btn-secondary-custom" onclick="toggleMapTile()" id="btn-map-tile"><i class="fa-solid fa-layer-group"></i> Hành chính</button>
-        <button type="button" class="btn-custom btn-secondary-custom" onclick="resetMapView()" title="Về mặc định"><i class="fa-solid fa-compress"></i></button>
+        <button id="chart-toggle-btn" class="btn-custom" onclick="toggleChart()"><i class="fa-solid fa-chart-column"></i> Biểu đồ</button>
+        <button class="btn-custom" onclick="togglePanel('compare-panel')"><i class="fa-solid fa-trophy"></i> Bảng So Sánh</button>
+        <button class="btn-custom btn-secondary-custom" onclick="toggleMapTile()" id="btn-map-tile"><i class="fa-solid fa-layer-group"></i> Hành chính</button>
+        <button class="btn-custom btn-secondary-custom" onclick="resetMapView()" title="Về mặc định"><i class="fa-solid fa-compress"></i></button>
     </div>
 
     <div id="chart-container">
         <h4><i class="fa-solid fa-chart-bar"></i> TIẾN ĐỘ THI ĐUA 9 KHU PHỐ (%)</h4>
-        <div class="chart-note-box" id="chart-summary-note"></div>
+        <div class="chart-note-box">
+            TỔNG TÍCH LŨY 9 KHU PHỐ: 18.837 NGƯỜI (BẢNG ĐH TOÀN PHƯỜNG: 18.944 / 72,29%)
+        </div>
         <div style="height: 195px; position: relative;"><canvas id="rateChart"></canvas></div>
     </div>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
-        const STORAGE_KEY = 'tan_hai_gis_state_v2';
-        const OFFICIAL_WARD_COUNT = 18944;
-        const OFFICIAL_POP = 26204;
-        const BASELINE_RATE = Number(((OFFICIAL_WARD_COUNT / OFFICIAL_POP) * 100).toFixed(2));
+        var OFFICIAL_WARD_COUNT = 18944;
+        var OFFICIAL_POP = 26204;
+        var BASELINE_RATE = parseFloat(((OFFICIAL_WARD_COUNT / OFFICIAL_POP) * 100).toFixed(2)); // 72.29
 
-        const INITIAL_KHU_PHO = [
-            { name: "Phước Thành", center: [10.5420, 107.1350], polygon: [[10.5480, 107.1280], [10.5480, 107.1420], [10.5360, 107.1420], [10.5360, 107.1280]], numTongDan: 1249, numDaKham: 1249 },
-            { name: "Đông Hải",    center: [10.5080, 107.1350], polygon: [[10.5130, 107.1280], [10.5130, 107.1420], [10.5030, 107.1420], [10.5030, 107.1280]], numTongDan: 2624, numDaKham: 2460 },
-            { name: "Cát Hải",     center: [10.4950, 107.1120], polygon: [[10.5000, 107.1060], [10.5000, 107.1180], [10.4900, 107.1180], [10.4900, 107.1060]], numTongDan: 2496, numDaKham: 2068 },
-            { name: "Láng Cát",    center: [10.5180, 107.1250], polygon: [[10.5230, 107.1180], [10.5230, 107.1320], [10.5130, 107.1320], [10.5130, 107.1180]], numTongDan: 3070, numDaKham: 2532 },
-            { name: "Phước Hải",   center: [10.5020, 107.1280], polygon: [[10.5070, 107.1220], [10.5070, 107.1340], [10.4970, 107.1340], [10.4970, 107.1220]], numTongDan: 3072, numDaKham: 2229 },
-            { name: "Phước Hiệp",  center: [10.5260, 107.1120], polygon: [[10.5310, 107.1050], [10.5310, 107.1190], [10.5210, 107.1190], [10.5210, 107.1050]], numTongDan: 2979, numDaKham: 2174 },
-            { name: "Chu Hải",     center: [10.5000, 107.1200], polygon: [[10.5050, 107.1140], [10.5050, 107.1260], [10.4950, 107.1260], [10.4950, 107.1140]], numTongDan: 3655, numDaKham: 2410 },
-            { name: "Phước Tấn",   center: [10.5320, 107.1220], polygon: [[10.5370, 107.1150], [10.5370, 107.1290], [10.5270, 107.1290], [10.5270, 107.1150]], numTongDan: 3655, numDaKham: 2212 },
-            { name: "Phước Long",  center: [10.4900, 107.1020], polygon: [[10.4950, 107.0950], [10.4950, 107.1090], [10.4850, 107.1090], [10.4850, 107.0950]], numTongDan: 3404, numDaKham: 1619 }
-        ];
+        function formatViRate(num) {
+            return Number(num).toFixed(2).replace('.', ',') + '%';
+        }
 
-        const BRVT_DATA = [
+        // Dữ liệu đối chiếu BR-VT (đã đính chính Phường Phước Thắng = 47.960 / 36.942 = 129,83%)
+        var BRVT_DATA = [
             { name: "Phường Phước Thắng", pop: 36942, count: 47960, rate: 129.83 },
             { name: "Xã Bình Giã", pop: 17891, count: 20408, rate: 114.10 },
             { name: "Xã Nghĩa Thành", pop: 19152, count: 19964, rate: 104.20 },
@@ -366,7 +266,8 @@
             { name: "Phường Tân Hải", pop: 26204, count: 18944, rate: 72.29 }
         ];
 
-        const SAMPLE_PEER_RATES = [
+        // Mẫu tỷ lệ đối chiếu 168 xã/phường (giảm dần, có cập nhật 129.83 và 72.29)
+        var ALL_168_RATES = [
             129.83, 114.1, 112.8, 111.0, 106.7, 104.2, 102.7, 102.6, 102.1, 99.2, 98.5,
             96.6, 95.9, 95.8, 95.6, 95.3, 94.7, 94.6, 93.7, 92.3, 91.5, 89.6, 89.4, 89.1,
             88.8, 88.7, 88.1, 86.8, 86.1, 85.6, 84.9, 84.6, 84.4, 84.3, 83.7, 83.5, 83.0,
@@ -380,250 +281,57 @@
             50.3, 49.1, 48.6, 48.1, 47.3
         ];
 
-        const DEFAULT_CENTER = [10.5150, 107.1200];
-        const DEFAULT_ZOOM = 13;
+        var DEFAULT_CENTER = [10.5150, 107.1200];
+        var DEFAULT_ZOOM = 13;
 
-        function cloneInitialKhuPho() {
-            return INITIAL_KHU_PHO.map(kp => ({
-                name: kp.name,
-                center: [kp.center[0], kp.center[1]],
-                polygon: kp.polygon.map(pt => [pt[0], pt[1]]),
-                numTongDan: kp.numTongDan,
-                numDaKham: kp.numDaKham
-            }));
-        }
-
-        let khuPhoData = cloneInitialKhuPho();
-        let wardCount = OFFICIAL_WARD_COUNT;
-        let todayCount = 0;
-        let toastTimer = null;
-
-        function showToast(text) {
-            const el = document.getElementById('toast-msg');
-            el.textContent = text;
-            el.style.display = 'block';
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2200);
-        }
-
-        function loadState() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (!raw) return;
-                const saved = JSON.parse(raw);
-                if (Array.isArray(saved.khuPho)) {
-                    khuPhoData.forEach(kp => {
-                        const found = saved.khuPho.find(x => x.name === kp.name);
-                        if (found && Number.isFinite(Number(found.numDaKham))) {
-                            kp.numDaKham = Math.max(0, Math.round(Number(found.numDaKham)));
-                        }
-                    });
-                }
-                if (Number.isFinite(Number(saved.wardCount))) wardCount = Math.max(0, Math.round(Number(saved.wardCount)));
-                if (Number.isFinite(Number(saved.todayCount))) todayCount = Math.max(0, Math.round(Number(saved.todayCount)));
-            } catch (_) {}
-        }
-
-        function saveState() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify({
-                    khuPho: khuPhoData.map(kp => ({ name: kp.name, numDaKham: kp.numDaKham })),
-                    wardCount,
-                    todayCount
-                }));
-            } catch (_) {}
-        }
-
-        function resetSavedData() {
-            try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
-            khuPhoData = cloneInitialKhuPho();
-            wardCount = OFFICIAL_WARD_COUNT;
-            todayCount = 0;
-            renderAllSystem();
-            showToast('Đã khôi phục dữ liệu gốc');
-        }
-
-        function formatViRate(num) {
-            return Number(num).toFixed(2).replace('.', ',') + '%';
-        }
-
-        let map = null;
-        let mapLayersGroup = null;
-        let layers = [];
-        const layerLabels = ['Hành chính', 'Vệ tinh', 'Địa hình'];
-        let mapTileMode = 0;
-
-        function initMap() {
-            if (typeof L === 'undefined') {
-                showToast('Không tải được thư viện Leaflet');
-                return;
-            }
-            map = L.map('map', { zoomControl: false }).setView(DEFAULT_CENTER, DEFAULT_ZOOM);
-
-            const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' });
-            const satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: '&copy; Esri' });
-            const terrainLayer = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 17, attribution: '&copy; OpenTopoMap' });
-
-            layers = [osmLayer, satLayer, terrainLayer];
-            osmLayer.addTo(map);
-            mapLayersGroup = L.layerGroup().addTo(map);
-
-            setTimeout(() => map.invalidateSize(), 200);
-        }
+        var map = L.map('map', { zoomControl: false }).setView(DEFAULT_CENTER, DEFAULT_ZOOM);
+        var streetLayer = L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', { maxZoom: 20 }).addTo(map);
+        var satLayer = L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', { maxZoom: 20 });
+        var terrainLayer = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 17 });
+        var mapTileMode = 0;
 
         function toggleMapTile() {
-            if (!map || !layers.length) return;
-            map.removeLayer(layers[mapTileMode]);
-            mapTileMode = (mapTileMode + 1) % layers.length;
-            map.addLayer(layers[mapTileMode]);
-            document.getElementById('btn-map-tile').innerHTML = `<i class="fa-solid fa-layer-group"></i> ${layerLabels[mapTileMode]}`;
+            map.removeLayer(streetLayer); map.removeLayer(satLayer); map.removeLayer(terrainLayer);
+            var btn = document.getElementById('btn-map-tile');
+            mapTileMode = (mapTileMode + 1) % 3;
+            if (mapTileMode === 0) { map.addLayer(streetLayer); btn.innerHTML = '<i class="fa-solid fa-layer-group"></i> Hành chính'; }
+            else if (mapTileMode === 1) { map.addLayer(satLayer); btn.innerHTML = '<i class="fa-solid fa-satellite"></i> Vệ tinh'; }
+            else { map.addLayer(terrainLayer); btn.innerHTML = '<i class="fa-solid fa-mountain"></i> Địa hình'; }
         }
 
-        let rateChart = null;
-        let warningKhuPhos = [];
-        let currentWarningIndex = 0;
+        var khuPhoData = [
+            { name: "Phước Thành", center: [10.5420, 107.1350], polygon: [[10.5480, 107.1280], [10.5480, 107.1420], [10.5360, 107.1420], [10.5360, 107.1280]], numTongDan: 1249, numDaKham: 1249 },
+            { name: "Đông Hải",    center: [10.5080, 107.1350], polygon: [[10.5130, 107.1280], [10.5130, 107.1420], [10.5030, 107.1420], [10.5030, 107.1280]], numTongDan: 2624, numDaKham: 2460 },
+            { name: "Cát Hải",     center: [10.4950, 107.1120], polygon: [[10.5000, 107.1060], [10.5000, 107.1180], [10.4900, 107.1180], [10.4900, 107.1060]], numTongDan: 2496, numDaKham: 2068 },
+            { name: "Láng Cát",    center: [10.5180, 107.1250], polygon: [[10.5230, 107.1180], [10.5230, 107.1320], [10.5130, 107.1320], [10.5130, 107.1180]], numTongDan: 3070, numDaKham: 2532 },
+            { name: "Phước Hải",   center: [10.5020, 107.1280], polygon: [[10.5070, 107.1220], [10.5070, 107.1340], [10.4970, 107.1340], [10.4970, 107.1220]], numTongDan: 3072, numDaKham: 2229 },
+            { name: "Phước Hiệp",  center: [10.5260, 107.1120], polygon: [[10.5310, 107.1050], [10.5310, 107.1190], [10.5210, 107.1190], [10.5210, 107.1050]], numTongDan: 2979, numDaKham: 2174 },
+            { name: "Chu Hải",     center: [10.5000, 107.1200], polygon: [[10.5050, 107.1140], [10.5050, 107.1260], [10.4950, 107.1260], [10.4950, 107.1140]], numTongDan: 3655, numDaKham: 2410 },
+            { name: "Phước Tấn",   center: [10.5320, 107.1220], polygon: [[10.5370, 107.1150], [10.5370, 107.1290], [10.5270, 107.1290], [10.5270, 107.1150]], numTongDan: 3655, numDaKham: 2212 },
+            { name: "Phước Long",  center: [10.4900, 107.1020], polygon: [[10.4950, 107.0950], [10.4950, 107.1090], [10.4850, 107.1090], [10.4850, 107.0950]], numTongDan: 3404, numDaKham: 1619 }
+        ];
 
-        function syncHeaderOffset() {
-            const headerEl = document.getElementById('header');
-            if (!headerEl) return;
-            const bottom = headerEl.offsetTop + headerEl.offsetHeight + 10;
-            document.documentElement.style.setProperty('--header-bottom', `${bottom}px`);
-        }
-
-        function computeRank(rates, targetRate) {
-            const sorted = [...rates].sort((a, b) => b - a);
-            const idx = sorted.findIndex(r => targetRate >= r);
-            return idx === -1 ? sorted.length + 1 : idx + 1;
-        }
-
-        function populateKpSelect() {
-            const sel = document.getElementById('kp-select');
-            const currentVal = sel.value;
-            sel.innerHTML = '';
-            [...khuPhoData].sort((a, b) => a.name.localeCompare(b.name, 'vi')).forEach(kp => {
-                const opt = document.createElement('option');
-                opt.value = kp.name;
-                opt.textContent = kp.name;
-                sel.appendChild(opt);
-            });
-            if (currentVal && khuPhoData.some(k => k.name === currentVal)) {
-                sel.value = currentVal;
-            }
-            syncKpEditor();
-        }
-
-        function syncKpEditor() {
-            const name = document.getElementById('kp-select').value;
-            const kp = khuPhoData.find(k => k.name === name);
-            if (!kp) return;
-            const rate = kp.numTongDan > 0 ? Number(((kp.numDaKham / kp.numTongDan) * 100).toFixed(2)) : 0;
-            document.getElementById('kp-current-info').textContent = `${kp.numDaKham.toLocaleString('vi-VN')} / ${kp.numTongDan.toLocaleString('vi-VN')}`;
-            document.getElementById('kp-current-rate').textContent = formatViRate(rate);
-            document.getElementById('kp-exact-input').value = kp.numDaKham;
-        }
-
-        function addExaminedCount(name, delta, syncWardOverride) {
-            const add = Math.round(Number(delta));
-            if (!Number.isFinite(add) || add === 0) return;
-            const kp = khuPhoData.find(item => item.name === name);
-            if (!kp) return;
-
-            const prev = kp.numDaKham;
-            kp.numDaKham = Math.max(0, kp.numDaKham + add);
-            const actualDiff = kp.numDaKham - prev;
-
-            const syncWard = typeof syncWardOverride === 'boolean'
-                ? syncWardOverride
-                : document.getElementById('sync-ward-with-kp').checked;
-
-            if (syncWard) {
-                wardCount = Math.max(0, wardCount + actualDiff);
-            }
-            if (actualDiff > 0) {
-                todayCount += actualDiff;
-            }
-
-            saveState();
-            renderAllSystem();
-            showToast(`KP ${kp.name}: ${kp.numDaKham.toLocaleString('vi-VN')} ca (${formatViRate((kp.numDaKham / kp.numTongDan) * 100)})`);
-        }
-
-        function setExaminedCount(name, exactVal) {
-            const next = Math.round(Number(exactVal));
-            if (!Number.isFinite(next) || next < 0) return;
-            const kp = khuPhoData.find(item => item.name === name);
-            if (!kp) return;
-
-            const diff = next - kp.numDaKham;
-            kp.numDaKham = next;
-
-            if (document.getElementById('sync-ward-with-kp').checked) {
-                wardCount = Math.max(0, wardCount + diff);
-            }
-            if (diff > 0) {
-                todayCount += diff;
-            }
-
-            saveState();
-            renderAllSystem();
-            showToast(`Đã gán KP ${kp.name}: ${next.toLocaleString('vi-VN')} ca`);
-        }
-
-        function applyKpDelta() {
-            const name = document.getElementById('kp-select').value;
-            const delta = document.getElementById('kp-delta-input').value;
-            addExaminedCount(name, delta);
-        }
-
-        function applyKpExact() {
-            const name = document.getElementById('kp-select').value;
-            const exactVal = document.getElementById('kp-exact-input').value;
-            setExaminedCount(name, exactVal);
-        }
-
-        function addTodayCount() {
-            const delta = Math.round(Number(document.getElementById('today-delta-input').value));
-            if (!Number.isFinite(delta) || delta === 0) return;
-            todayCount = Math.max(0, todayCount + delta);
-            if (document.getElementById('sync-ward-with-today').checked) {
-                wardCount = Math.max(0, wardCount + delta);
-            }
-            saveState();
-            renderAllSystem();
-            showToast(`Hôm nay: +${delta} ca`);
-        }
-
-        function applyPopupDelta(encodedName) {
-            const name = decodeURIComponent(encodedName);
-            const input = document.getElementById(`popup-delta-${encodedName}`);
-            if (!input) return;
-            addExaminedCount(name, input.value, true);
-        }
+        var mapLayersGroup = L.layerGroup().addTo(map);
+        var rateChart = null;
+        var warningKhuPhos = [];
+        var currentWarningIndex = 0;
 
         function renderAllSystem() {
+            mapLayersGroup.clearLayers();
             warningKhuPhos = [];
-            currentWarningIndex = 0;
 
-            let sumKhuPhoDaKham = 0;
             khuPhoData.forEach(kp => {
                 kp.activeDaKham = kp.numDaKham;
                 kp.activeDanSo = kp.numTongDan;
-                kp.tyleDaKham = kp.activeDanSo > 0 ? Number(((kp.activeDaKham / kp.activeDanSo) * 100).toFixed(2)) : 0;
+                kp.tyleDaKham = kp.activeDanSo > 0 ? parseFloat(((kp.activeDaKham / kp.activeDanSo) * 100).toFixed(2)) : 0;
                 kp.numCanKham = Math.max(0, kp.activeDanSo - kp.activeDaKham);
-                sumKhuPhoDaKham += kp.activeDaKham;
             });
 
-            const currentRate = OFFICIAL_POP > 0 ? Number(((wardCount / OFFICIAL_POP) * 100).toFixed(2)) : 0;
-
-            document.getElementById('chart-summary-note').textContent =
-                `TỔNG TÍCH LŨY 9 KHU PHỐ: ${sumKhuPhoDaKham.toLocaleString('vi-VN')} NGƯỜI (BẢNG ĐH TOÀN PHƯỜNG: ${wardCount.toLocaleString('vi-VN')} / ${formatViRate(currentRate)})`;
-
-            document.getElementById('txt-tong-da-kham').innerText = wardCount.toLocaleString('vi-VN');
+            document.getElementById('txt-tong-da-kham').innerText = OFFICIAL_WARD_COUNT.toLocaleString('vi-VN');
             document.getElementById('txt-tong-dan-so').innerText = OFFICIAL_POP.toLocaleString('vi-VN');
-            document.getElementById('txt-ty-le-chung').innerText = formatViRate(currentRate);
-            document.getElementById('txt-hom-nay').innerText = todayCount.toLocaleString('vi-VN');
-            document.getElementById('input-rate-override').value = currentRate.toFixed(2);
-            updateComparisonStats(wardCount, currentRate);
+            document.getElementById('txt-ty-le-chung').innerText = formatViRate(BASELINE_RATE);
+            document.getElementById('input-rate-override').value = BASELINE_RATE.toFixed(2);
+            updateComparisonStats(OFFICIAL_WARD_COUNT, BASELINE_RATE);
 
             khuPhoData.sort((a, b) => b.tyleDaKham - a.tyleDaKham);
             khuPhoData.forEach((kp, index) => {
@@ -636,93 +344,71 @@
             document.getElementById('warning-count').innerText = warningKhuPhos.length;
             document.getElementById('warning-banner').style.display = warningKhuPhos.length > 0 ? 'flex' : 'none';
 
-            if (map && mapLayersGroup) {
-                mapLayersGroup.clearLayers();
-                khuPhoData.forEach(kp => {
-                    const isWarningGroup = kp.hang > 6;
-                    const poly = L.polygon(kp.polygon, {
-                        color: kp.color, weight: isWarningGroup ? 3.5 : 2.5, opacity: 0.9,
-                        fillColor: kp.color, fillOpacity: isWarningGroup ? 0.45 : 0.35,
-                        dashArray: isWarningGroup ? '6, 6' : null
-                    }).addTo(mapLayersGroup);
-                    kp.polyInstance = poly;
+            khuPhoData.forEach(kp => {
+                var isWarningGroup = kp.hang > 6;
+                var poly = L.polygon(kp.polygon, {
+                    color: kp.color, weight: isWarningGroup ? 3.5 : 2.5, opacity: 0.9,
+                    fillColor: kp.color, fillOpacity: isWarningGroup ? 0.45 : 0.35,
+                    dashArray: isWarningGroup ? '6, 6' : null
+                }).addTo(mapLayersGroup);
+                kp.polyInstance = poly;
 
-                    const labelMarker = L.marker(kp.center, {
-                        icon: L.divIcon({
-                            className: '',
-                            html: `<div class="khupho-badge ${isWarningGroup ? 'label-warning' : ''}"><span>${kp.hang}</span> ${kp.name} ${isWarningGroup ? '⚠️' : ''}</div>`,
-                            iconSize: [0, 0]
-                        })
-                    }).addTo(mapLayersGroup);
+                var labelMarker = L.marker(kp.center, {
+                    icon: L.divIcon({
+                        className: '',
+                        html: `<div class="khupho-badge ${isWarningGroup ? 'label-warning' : ''}"><span>${kp.hang}</span> ${kp.name} ${isWarningGroup ? '⚠️' : ''}</div>`,
+                        iconSize: [0, 0]
+                    })
+                }).addTo(mapLayersGroup);
 
-                    const encodedName = encodeURIComponent(kp.name);
-                    const popupContent = `
-                        <div style="font-size:12.5px; font-weight:800; border-bottom:2px solid #f1f5f9; padding-bottom:5px; margin-bottom:6px; display:flex; justify-content:space-between;">
-                            <span>KHU PHỐ ${kp.name}</span>
-                            <span style="background:${kp.color}; color:#fff; padding:2px 8px; border-radius:10px; font-size:10px;">HẠNG ${kp.hang}</span>
-                        </div>
-                        <div style="font-size:11.5px;">Tỷ lệ: <b style="color:${kp.color}; font-size:14px;">${formatViRate(kp.tyleDaKham)}</b></div>
-                        <div style="font-size:11.5px;">Dân số: <b>${kp.activeDanSo.toLocaleString('vi-VN')}</b> | Đã khám: <b>${kp.activeDaKham.toLocaleString('vi-VN')}</b></div>
-                        <div style="font-size:11px; color:#ef4444; margin-top:4px;">Còn lại: <b>${kp.numCanKham.toLocaleString('vi-VN')} người</b></div>
-                        <div class="popup-delta-form">
-                            <input id="popup-delta-${encodedName}" type="number" value="10" step="1" aria-label="Số ca cộng thêm">
-                            <button type="button" onclick="applyPopupDelta('${encodedName}')">+ Cộng</button>
-                        </div>
-                    `;
-                    poly.bindPopup(popupContent);
-                    labelMarker.bindPopup(popupContent);
-                    labelMarker.on('click', () => { poly.openPopup(); map.flyTo(kp.center, 14); });
-                });
-            }
-
-            populateKpSelect();
+                var popupContent = `
+                    <div style="font-size:12.5px; font-weight:800; border-bottom:2px solid #f1f5f9; padding-bottom:5px; margin-bottom:6px; display:flex; justify-content:space-between;">
+                        <span>KHU PHỐ ${kp.name}</span>
+                        <span style="background:${kp.color}; color:#fff; padding:2px 8px; border-radius:10px; font-size:10px;">HẠNG ${kp.hang}</span>
+                    </div>
+                    <div style="font-size:11.5px;">Tỷ lệ: <b style="color:${kp.color}; font-size:14px;">${formatViRate(kp.tyleDaKham)}</b></div>
+                    <div style="font-size:11.5px;">Dân số: <b>${kp.activeDanSo.toLocaleString('vi-VN')}</b> | Đã khám: <b>${kp.activeDaKham.toLocaleString('vi-VN')}</b></div>
+                    <div style="font-size:11px; color:#ef4444; margin-top:4px;">Còn lại: <b>${kp.numCanKham.toLocaleString('vi-VN')} người</b></div>
+                `;
+                poly.bindPopup(popupContent);
+                labelMarker.bindPopup(popupContent);
+                labelMarker.on('click', () => { poly.openPopup(); map.flyTo(kp.center, 14); });
+            });
             updateChart();
-            syncHeaderOffset();
         }
 
         function focusNextWarning() {
-            if (!warningKhuPhos.length || !map) return;
-            const targetKp = warningKhuPhos[currentWarningIndex];
+            if (!warningKhuPhos.length) return;
+            var targetKp = warningKhuPhos[currentWarningIndex];
             map.flyTo(targetKp.center, 15);
-            if (targetKp.polyInstance) targetKp.polyInstance.openPopup();
+            targetKp.polyInstance.openPopup();
             currentWarningIndex = (currentWarningIndex + 1) % warningKhuPhos.length;
         }
 
         function manualUpdateRate(newRateVal) {
-            const parsed = parseFloat(newRateVal);
-            const newRate = Number.isFinite(parsed) ? Math.max(0, parsed) : 0;
-            wardCount = Math.round(OFFICIAL_POP * (newRate / 100));
-
-            document.getElementById('txt-tong-da-kham').innerText = wardCount.toLocaleString('vi-VN');
+            var newRate = parseFloat(newRateVal) || 0;
+            var newDaKham = Math.round(OFFICIAL_POP * (newRate / 100));
+            document.getElementById('txt-tong-da-kham').innerText = newDaKham.toLocaleString('vi-VN');
             document.getElementById('txt-ty-le-chung').innerText = formatViRate(newRate);
-            document.getElementById('chart-summary-note').textContent =
-                `TỔNG TÍCH LŨY 9 KHU PHỐ: ${khuPhoData.reduce((s, k) => s + k.numDaKham, 0).toLocaleString('vi-VN')} NGƯỜI (BẢNG ĐH TOÀN PHƯỜNG: ${wardCount.toLocaleString('vi-VN')} / ${formatViRate(newRate)})`;
-            saveState();
-            updateComparisonStats(wardCount, newRate);
+            updateComparisonStats(newDaKham, newRate);
         }
 
         function updateComparisonStats(totalCount, rate) {
-            const currentRate = Number.isFinite(parseFloat(rate)) ? parseFloat(rate) : BASELINE_RATE;
-            const brvtPeerRates = BRVT_DATA.filter(d => d.name !== "Phường Tân Hải").map(d => d.rate);
-            const rankBrvt = computeRank(brvtPeerRates, currentRate);
-            const peerRates = SAMPLE_PEER_RATES.filter(r => r !== BASELINE_RATE);
-            const rankSample = computeRank(peerRates, currentRate);
-            const sampleTotal = peerRates.length + 1;
+            var currentRate = isNaN(parseFloat(rate)) ? BASELINE_RATE : parseFloat(rate);
+            var rankBrvt = BRVT_DATA.filter(d => d.name !== "Phường Tân Hải" && d.rate > currentRate).length + 1;
+            var rank168 = ALL_168_RATES.filter(r => r !== BASELINE_RATE && r > currentRate).length + 1;
 
             document.getElementById('cmp-rate-30').innerText = formatViRate(currentRate);
-            document.getElementById('cmp-rank-30').innerText = `Hạng ${rankBrvt} / ${BRVT_DATA.length} (mẫu 9 đơn vị)`;
+            document.getElementById('cmp-rank-30').innerText = `Hạng ${rankBrvt} / ${BRVT_DATA.length} (mẫu rút gọn)`;
             document.getElementById('cmp-group-30').innerText = rankBrvt <= 3 ? "Top Dẫn Đầu" : (rankBrvt <= 6 ? "Nhóm Khá" : "Nhóm Cần Tăng Tốc");
             document.getElementById('cmp-count-168').innerText = totalCount.toLocaleString('vi-VN') + " ca";
-            document.getElementById('cmp-rank-168').innerText = `Hạng ~${rankSample} / ${sampleTotal} (mẫu dán)`;
-            document.getElementById('cmp-group-168').innerText = rankSample <= Math.ceil(sampleTotal / 2) ? "Nửa Trên" : "Nửa Dưới";
+            document.getElementById('cmp-rank-168').innerText = `Hạng ~${rank168} / 168 (mẫu dán)`;
+            document.getElementById('cmp-group-168').innerText = rank168 <= 84 ? "Nửa Trên" : "Nửa Dưới";
         }
 
         function updateChart() {
-            const canvas = document.getElementById('rateChart');
-            if (!canvas || typeof Chart === 'undefined') return;
-            const ctx = canvas.getContext('2d');
+            var ctx = document.getElementById('rateChart').getContext('2d');
             if (rateChart) rateChart.destroy();
-            const maxRate = Math.max(100, ...khuPhoData.map(d => d.tyleDaKham));
             rateChart = new Chart(ctx, {
                 type: 'bar',
                 data: {
@@ -732,12 +418,12 @@
                 options: {
                     responsive: true, maintainAspectRatio: false,
                     plugins: { legend: { display: false } },
-                    scales: { y: { beginAtZero: true, suggestedMax: maxRate, ticks: { callback: v => v + '%' } } },
+                    scales: { y: { beginAtZero: true, max: 120, ticks: { callback: v => v + '%' } } },
                     onClick: (e, els) => {
-                        if (els.length && map) {
-                            const kp = khuPhoData[els[0].index];
+                        if (els.length) {
+                            var kp = khuPhoData[els[0].index];
                             map.flyTo(kp.center, 15);
-                            if (kp.polyInstance) kp.polyInstance.openPopup();
+                            kp.polyInstance.openPopup();
                         }
                     }
                 }
@@ -745,49 +431,33 @@
         }
 
         function exportToCSV() {
-            let csv = "\uFEFFSTT,Khu Phố,Dân Số,Đã Khám,Tỷ Lệ (%),Chỉ Tiêu Còn Lại\n";
+            var csv = "\uFEFFSTT,Khu Phố,Dân Số,Đã Khám,Tỷ Lệ (%),Chỉ Tiêu Còn Lại\n";
             khuPhoData.forEach(kp => {
                 csv += `${kp.hang},"${kp.name}",${kp.activeDanSo},${kp.activeDaKham},"${formatViRate(kp.tyleDaKham)}",${kp.numCanKham}\n`;
             });
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement("a");
-            link.href = url;
-            link.download = "Bao_Cao_Kham_Suc_Khoe_Tan_Hai_2026-12-28.csv";
+            var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            var link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = "Bao_Cao_Kham_Suc_Khoe_Tan_Hai_2026-12-25.csv";
             link.click();
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
         }
 
         function togglePanel(id) {
-            syncHeaderOffset();
-            const el = document.getElementById(id);
-            const open = el.style.display !== 'block';
-            document.querySelectorAll('.side-modal').forEach(p => p.style.display = 'none');
-            if (open) {
-                el.style.display = 'block';
-                if (id === 'update-panel') syncKpEditor();
-            }
+            var el = document.getElementById(id);
+            var open = el.style.display !== 'block';
+            document.querySelectorAll('.compare-modal').forEach(p => p.style.display = 'none');
+            if (open) el.style.display = 'block';
         }
 
         function toggleChart() {
-            const c = document.getElementById('chart-container');
-            const b = document.getElementById('chart-toggle-btn');
-            const open = c.style.display !== 'block';
+            var c = document.getElementById('chart-container');
+            var b = document.getElementById('chart-toggle-btn');
+            var open = c.style.display !== 'block';
             c.style.display = open ? 'block' : 'none';
             b.innerHTML = open ? '<i class="fa-solid fa-xmark"></i> Đóng' : '<i class="fa-solid fa-chart-column"></i> Biểu đồ';
         }
 
-        function resetMapView() {
-            if (map) map.flyTo(DEFAULT_CENTER, DEFAULT_ZOOM);
-        }
-
-        window.addEventListener('resize', () => {
-            syncHeaderOffset();
-            if (map) map.invalidateSize();
-        });
-
-        loadState();
-        initMap();
+        function resetMapView() { map.flyTo(DEFAULT_CENTER, DEFAULT_ZOOM); }
         renderAllSystem();
     </script>
 </body>
