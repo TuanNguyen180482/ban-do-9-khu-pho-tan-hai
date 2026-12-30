@@ -91,7 +91,7 @@
 
         .compare-modal {
             position: absolute; top: 88px; right: 16px;
-            z-index: 1001; width: calc(100vw - 32px); max-width: 450px;
+            z-index: 1001; width: calc(100vw - 32px); max-width: 470px;
             background: rgba(255, 255, 255, 0.97);
             border-radius: 24px; padding: 18px 16px;
             box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
@@ -103,12 +103,12 @@
         .rate-input-card {
             background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
             border: 1px solid #7dd3fc; border-radius: 14px; padding: 10px 14px; margin-bottom: 12px;
-            display: flex; align-items: center; justify-content: space-between;
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
         }
 
         .rate-input-card label { font-size: 11px; font-weight: 800; color: #0369a1; }
         .rate-input-card input {
-            width: 85px; padding: 5px 8px; border: 2px solid var(--primary-blue); border-radius: 10px;
+            width: 90px; padding: 5px 8px; border: 2px solid var(--primary-blue); border-radius: 10px;
             font-size: 13px; font-weight: 800; text-align: center; color: #0369a1; background: #fff;
         }
 
@@ -120,6 +120,14 @@
         .cmp-section-card .cmp-title { font-size: 10px; font-weight: 800; color: #0f172a; margin-bottom: 6px; }
         .cmp-row { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 11px; gap: 8px; }
         .cmp-row span { color: #64748b; font-weight: 600; }
+
+        .edit-table { width: 100%; border-collapse: collapse; font-size: 10.5px; }
+        .edit-table th { text-align: left; color: #475569; padding: 4px 2px; border-bottom: 1px solid #cbd5e1; }
+        .edit-table td { padding: 4px 2px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+        .edit-table input {
+            width: 72px; padding: 3px 5px; border: 1px solid #cbd5e1; border-radius: 6px;
+            font-size: 10.5px; font-weight: 700; text-align: right; color: #0f172a; background: #fff;
+        }
 
         .btn-action-modal {
             width: 100%; border: none; padding: 10px; border-radius: 20px;
@@ -170,9 +178,9 @@
         <p>HỆ THỐNG GIÁM SÁT THỜI GIAN THỰC &amp; ĐÁNH GIÁ TIẾN ĐỘ 9 KHU PHỐ (CẬP NHẬT 30/12/2026)</p>
 
         <div class="stats-summary">
-            <div class="stat-card"><i class="fa-solid fa-user-check" style="color:#0284c7;"></i> Tích lũy: <b style="color:#0284c7;" id="txt-tong-da-kham">18.953</b></div>
-            <div class="stat-card"><i class="fa-solid fa-users" style="color:#64748b;"></i> Dân số: <b style="color:#0f172a;" id="txt-tong-dan-so">26.204</b></div>
-            <div class="stat-card"><i class="fa-solid fa-chart-line" style="color:#10b981;"></i> Tỷ lệ: <b style="color:#10b981;" id="txt-ty-le-chung">72,33%</b></div>
+            <div class="stat-card"><i class="fa-solid fa-user-check" style="color:#0284c7;"></i> Tích lũy: <b style="color:#0284c7;" id="txt-tong-da-kham">0</b></div>
+            <div class="stat-card"><i class="fa-solid fa-users" style="color:#64748b;"></i> Dân số: <b style="color:#0f172a;" id="txt-tong-dan-so">0</b></div>
+            <div class="stat-card"><i class="fa-solid fa-chart-line" style="color:#10b981;"></i> Tỷ lệ: <b style="color:#10b981;" id="txt-ty-le-chung">0,00%</b></div>
             <div class="stat-card"><i class="fa-solid fa-calendar-day" style="color:#f59e0b;"></i> Hôm nay: <b style="color:#f59e0b;" id="txt-hom-nay">0</b></div>
         </div>
     </div>
@@ -183,16 +191,34 @@
     </div>
 
     <div id="compare-panel" class="compare-modal">
-        <h3><i class="fa-solid fa-sliders"></i> SO SÁNH TIẾN ĐỘ PHƯỜNG TÂN HẢI</h3>
+        <h3><i class="fa-solid fa-sliders"></i> SO SÁNH &amp; CỘNG DỒN TIẾN ĐỘ PHƯỜNG TÂN HẢI</h3>
 
         <div class="rate-input-card">
-            <label>Tỷ lệ hoàn thành (%):</label>
-            <input type="number" id="input-rate-override" step="0.01" value="72.33" oninput="manualUpdateRate(this.value)">
+            <label for="input-rate-override">Ghi đè tỷ lệ (%):</label>
+            <input type="number" id="input-rate-override" step="0.01" oninput="manualUpdateRate(this.value)">
+        </div>
+
+        <button class="btn-action-modal" style="background:#e0f2fe; color:#0369a1; border:1px solid #7dd3fc; margin-bottom:10px;" onclick="resetAutoSum()">
+            <i class="fa-solid fa-rotate-left"></i> Khôi phục tự cộng dồn từ 9 khu phố
+        </button>
+
+        <div class="cmp-section-card">
+            <div class="cmp-title">NHẬP NHANH SỐ DÂN &amp; ĐÃ KHÁM 9 KHU PHỐ (TỰ ĐỘNG CỘNG DỒN)</div>
+            <table class="edit-table">
+                <thead>
+                    <tr>
+                        <th>Khu phố</th>
+                        <th style="text-align:right;">Dân số</th>
+                        <th style="text-align:right;">Đã khám</th>
+                    </tr>
+                </thead>
+                <tbody id="edit-khu-pho-tbody"></tbody>
+            </table>
         </div>
 
         <div class="cmp-section-card">
             <div class="cmp-title">SO VỚI NHÓM 30 XÃ/PHƯỜNG BÀ RỊA - VŨNG TÀU SAU SÁP NHẬP (THEO TỶ LỆ % ĐÃ HOÀN THÀNH)</div>
-            <div class="cmp-row"><span>Tỷ lệ hoàn thành:</span> <b style="color:#0284c7;" id="cmp-rate-30">72,33%</b></div>
+            <div class="cmp-row"><span>Tỷ lệ hoàn thành:</span> <b style="color:#0284c7;" id="cmp-rate-30">0,00%</b></div>
             <div class="cmp-row"><span>Vị trí BR-VT:</span> <b style="color:#0284c7;" id="cmp-rank-30">-</b></div>
             <div class="cmp-row"><span>Phân nhóm:</span> <b style="color:#0284c7;" id="cmp-group-30">-</b></div>
             <div class="cmp-row"><span>Dẫn đầu (mẫu đính chính):</span> <b>Phường Phước Thắng (129,83%)</b></div>
@@ -200,17 +226,17 @@
 
         <div class="cmp-section-card">
             <div class="cmp-title">SO VỚI 168 XÃ/PHƯỜNG THÀNH PHỐ HỒ CHÍ MINH (THEO TỶ LỆ % ĐÃ HOÀN THÀNH)</div>
-            <div class="cmp-row"><span>Tổng tích lũy:</span> <b style="color:#0284c7;" id="cmp-count-168">18.953 ca</b></div>
+            <div class="cmp-row"><span>Tổng tích lũy:</span> <b style="color:#0284c7;" id="cmp-count-168">0 ca</b></div>
             <div class="cmp-row"><span>Vị trí tỷ lệ (%):</span> <b style="color:#0284c7;" id="cmp-rank-168">-</b></div>
             <div class="cmp-row"><span>Phân nhóm thi đua:</span> <b style="color:#10b981;" id="cmp-group-168">-</b></div>
         </div>
 
         <div class="cmp-section-card">
-            <div class="cmp-title">CƠ CẤU KHÁM VÀ CHẤT LƯỢNG DỮ LIỆU (25/12/2026)</div>
+            <div class="cmp-title">CƠ CẤU KHÁM VÀ ĐỐI CHIẾU MỐC TOÀN PHƯỜNG (25/12/2026)</div>
             <div class="cmp-row"><span>Khám sức khỏe (KSK):</span> <b>18.640 ca</b></div>
             <div class="cmp-row"><span>Khám sàng lọc (KSL):</span> <b>49 ca</b></div>
             <div class="cmp-row"><span>Xác nhận đã khám (XNK):</span> <b>255 ca</b></div>
-            <div class="cmp-row"><span>Tổng cơ cấu / Lệch chuẩn:</span> <b id="cmp-breakdown-diff" style="color:#f59e0b;">18.944 ca (lệch -9)</b></div>
+            <div class="cmp-row"><span>Tổng cơ cấu / Lệch mốc 18.953:</span> <b id="cmp-breakdown-diff" style="color:#f59e0b;">-</b></div>
             <div class="cmp-row"><span>Chất lượng dữ liệu:</span> <b style="color:#10b981;">Đạt chuẩn 100% (0 hồ sơ lỗi)</b></div>
         </div>
 
@@ -238,9 +264,7 @@
 
     <div id="chart-container">
         <h4><i class="fa-solid fa-chart-bar"></i> TIẾN ĐỘ THI ĐUA 9 KHU PHỐ (%)</h4>
-        <div class="chart-note-box" id="chart-note-text">
-            TỔNG TOÀN PHƯỜNG: 18.953 / 26.204 (72,33%) | TỔNG 9 KHU PHỐ: 19.085 (+132)
-        </div>
+        <div class="chart-note-box" id="chart-note-text">Đang tính tổng...</div>
         <div style="height: 205px; position: relative;"><canvas id="rateChart"></canvas></div>
     </div>
 
@@ -250,6 +274,9 @@
         var OFFICIAL_POP = 26204;
         var BASELINE_RATE = parseFloat(((OFFICIAL_WARD_COUNT / OFFICIAL_POP) * 100).toFixed(2)); // 72.33
         var BREAKDOWN_SUM = 18640 + 49 + 255; // 18944
+
+        var isManualRateOverride = false;
+        var manualRateValue = BASELINE_RATE;
 
         function formatViRate(num) {
             return Number(num).toFixed(2).replace('.', ',') + '%';
@@ -300,21 +327,48 @@
         }
 
         var khuPhoData = [
-            { name: "Phước Thành", center: [10.5420, 107.1350], polygon: [[10.5480, 107.1280], [10.5480, 107.1420], [10.5360, 107.1420], [10.5360, 107.1280]], numTongDan: 1249, numDaKham: 1249 },
-            { name: "Đông Hải",    center: [10.5080, 107.1350], polygon: [[10.5130, 107.1280], [10.5130, 107.1420], [10.5030, 107.1420], [10.5030, 107.1280]], numTongDan: 2624, numDaKham: 2477 },
-            { name: "Cát Hải",     center: [10.4950, 107.1120], polygon: [[10.5000, 107.1060], [10.5000, 107.1180], [10.4900, 107.1180], [10.4900, 107.1060]], numTongDan: 2496, numDaKham: 2085 },
-            { name: "Láng Cát",    center: [10.5180, 107.1250], polygon: [[10.5230, 107.1180], [10.5230, 107.1320], [10.5130, 107.1320], [10.5130, 107.1180]], numTongDan: 3070, numDaKham: 2549 },
-            { name: "Phước Hải",   center: [10.5020, 107.1280], polygon: [[10.5070, 107.1220], [10.5070, 107.1340], [10.4970, 107.1340], [10.4970, 107.1220]], numTongDan: 3072, numDaKham: 2246 },
-            { name: "Phước Hiệp",  center: [10.5260, 107.1120], polygon: [[10.5310, 107.1050], [10.5310, 107.1190], [10.5210, 107.1190], [10.5210, 107.1050]], numTongDan: 2979, numDaKham: 2191 },
-            { name: "Chu Hải",     center: [10.5000, 107.1200], polygon: [[10.5050, 107.1140], [10.5050, 107.1260], [10.4950, 107.1260], [10.4950, 107.1140]], numTongDan: 3655, numDaKham: 2427 },
-            { name: "Phước Tấn",   center: [10.5320, 107.1220], polygon: [[10.5370, 107.1150], [10.5370, 107.1290], [10.5270, 107.1290], [10.5270, 107.1150]], numTongDan: 3655, numDaKham: 2229 },
-            { name: "Phước Long",  center: [10.4900, 107.1020], polygon: [[10.4950, 107.0950], [10.4950, 107.1090], [10.4850, 107.1090], [10.4850, 107.0950]], numTongDan: 3404, numDaKham: 1636 }
+            { id: "phuoc-thanh", name: "Phước Thành", center: [10.5420, 107.1350], polygon: [[10.5480, 107.1280], [10.5480, 107.1420], [10.5360, 107.1420], [10.5360, 107.1280]], numTongDan: 1249, numDaKham: 1249 },
+            { id: "dong-hai",    name: "Đông Hải",    center: [10.5080, 107.1350], polygon: [[10.5130, 107.1280], [10.5130, 107.1420], [10.5030, 107.1420], [10.5030, 107.1280]], numTongDan: 2624, numDaKham: 2477 },
+            { id: "cat-hai",     name: "Cát Hải",     center: [10.4950, 107.1120], polygon: [[10.5000, 107.1060], [10.5000, 107.1180], [10.4900, 107.1180], [10.4900, 107.1060]], numTongDan: 2496, numDaKham: 2085 },
+            { id: "lang-cat",    name: "Láng Cát",    center: [10.5180, 107.1250], polygon: [[10.5230, 107.1180], [10.5230, 107.1320], [10.5130, 107.1320], [10.5130, 107.1180]], numTongDan: 3070, numDaKham: 2549 },
+            { id: "phuoc-hai",   name: "Phước Hải",   center: [10.5020, 107.1280], polygon: [[10.5070, 107.1220], [10.5070, 107.1340], [10.4970, 107.1340], [10.4970, 107.1220]], numTongDan: 3072, numDaKham: 2246 },
+            { id: "phuoc-hiep",  name: "Phước Hiệp",  center: [10.5260, 107.1120], polygon: [[10.5310, 107.1050], [10.5310, 107.1190], [10.5210, 107.1190], [10.5210, 107.1050]], numTongDan: 2979, numDaKham: 2191 },
+            { id: "chu-hai",     name: "Chu Hải",     center: [10.5000, 107.1200], polygon: [[10.5050, 107.1140], [10.5050, 107.1260], [10.4950, 107.1260], [10.4950, 107.1140]], numTongDan: 3655, numDaKham: 2427 },
+            { id: "phuoc-tan",   name: "Phước Tấn",   center: [10.5320, 107.1220], polygon: [[10.5370, 107.1150], [10.5370, 107.1290], [10.5270, 107.1290], [10.5270, 107.1150]], numTongDan: 3655, numDaKham: 2229 },
+            { id: "phuoc-long",  name: "Phước Long",  center: [10.4900, 107.1020], polygon: [[10.4950, 107.0950], [10.4950, 107.1090], [10.4850, 107.1090], [10.4850, 107.0950]], numTongDan: 3404, numDaKham: 1636 }
         ];
 
         var mapLayersGroup = L.layerGroup().addTo(map);
         var rateChart = null;
         var warningKhuPhos = [];
         var currentWarningIndex = 0;
+
+        function renderEditTable() {
+            var tbody = document.getElementById('edit-khu-pho-tbody');
+            if (!tbody) return;
+            var sortedForTable = [...khuPhoData].sort((a, b) => a.name.localeCompare(b.name, 'vi'));
+            tbody.innerHTML = sortedForTable.map(kp => `
+                <tr>
+                    <td><b>${kp.name}</b></td>
+                    <td style="text-align:right;"><input type="number" min="0" value="${kp.numTongDan}" onchange="updateKhuPhoInput('${kp.id}', 'numTongDan', this.value)"></td>
+                    <td style="text-align:right;"><input type="number" min="0" value="${kp.numDaKham}" onchange="updateKhuPhoInput('${kp.id}', 'numDaKham', this.value)"></td>
+                </tr>
+            `).join('');
+        }
+
+        function updateKhuPhoInput(id, field, val) {
+            var target = khuPhoData.find(k => k.id === id);
+            if (!target) return;
+            var parsed = Math.max(0, parseInt(val, 10) || 0);
+            target[field] = parsed;
+            isManualRateOverride = false;
+            renderAllSystem();
+        }
+
+        function resetAutoSum() {
+            isManualRateOverride = false;
+            renderAllSystem();
+        }
 
         function renderAllSystem() {
             mapLayersGroup.clearLayers();
@@ -324,29 +378,33 @@
             var sumKpDaKham = 0;
 
             khuPhoData.forEach(kp => {
-                kp.activeDaKham = kp.numDaKham;
-                kp.activeDanSo = kp.numTongDan;
+                kp.activeDaKham = Math.max(0, Number(kp.numDaKham) || 0);
+                kp.activeDanSo = Math.max(0, Number(kp.numTongDan) || 0);
                 kp.tyleDaKham = kp.activeDanSo > 0 ? parseFloat(((kp.activeDaKham / kp.activeDanSo) * 100).toFixed(2)) : 0;
                 kp.numCanKham = Math.max(0, kp.activeDanSo - kp.activeDaKham);
                 sumKpDanSo += kp.activeDanSo;
                 sumKpDaKham += kp.activeDaKham;
             });
 
-            var diffKp = sumKpDaKham - OFFICIAL_WARD_COUNT;
-            var diffKpText = diffKp === 0 ? "0" : (diffKp > 0 ? "+" + diffKp.toLocaleString('vi-VN') : diffKp.toLocaleString('vi-VN'));
+            var autoRate = sumKpDanSo > 0 ? parseFloat(((sumKpDaKham / sumKpDanSo) * 100).toFixed(2)) : 0;
+            var displayCount = isManualRateOverride ? Math.round(sumKpDanSo * (manualRateValue / 100)) : sumKpDaKham;
+            var displayRate = isManualRateOverride ? manualRateValue : autoRate;
+
+            var diffWard = sumKpDaKham - OFFICIAL_WARD_COUNT;
+            var diffWardText = diffWard === 0 ? "0" : (diffWard > 0 ? "+" + diffWard.toLocaleString('vi-VN') : diffWard.toLocaleString('vi-VN'));
 
             var diffBreakdown = BREAKDOWN_SUM - OFFICIAL_WARD_COUNT;
             var diffBreakdownText = diffBreakdown === 0 ? "khớp" : (diffBreakdown > 0 ? "+" + diffBreakdown : diffBreakdown);
-            document.getElementById('cmp-breakdown-diff').innerText = `${BREAKDOWN_SUM.toLocaleString('vi-VN')} ca (lệch ${diffBreakdownText})`;
+            document.getElementById('cmp-breakdown-diff').innerText = `${BREAKDOWN_SUM.toLocaleString('vi-VN')} ca (lệch mốc ${diffBreakdownText})`;
 
             document.getElementById('chart-note-text').innerText =
-                `TỔNG TOÀN PHƯỜNG: ${OFFICIAL_WARD_COUNT.toLocaleString('vi-VN')} / ${OFFICIAL_POP.toLocaleString('vi-VN')} (${formatViRate(BASELINE_RATE)}) | TỔNG 9 KHU PHỐ: ${sumKpDaKham.toLocaleString('vi-VN')} (${diffKpText})`;
+                `TỔNG 9 KHU PHỐ: ${sumKpDaKham.toLocaleString('vi-VN')} / ${sumKpDanSo.toLocaleString('vi-VN')} (${formatViRate(autoRate)}) | LỆCH MỐC ${OFFICIAL_WARD_COUNT.toLocaleString('vi-VN')}: ${diffWardText}`;
 
-            document.getElementById('txt-tong-da-kham').innerText = OFFICIAL_WARD_COUNT.toLocaleString('vi-VN');
+            document.getElementById('txt-tong-da-kham').innerText = displayCount.toLocaleString('vi-VN');
             document.getElementById('txt-tong-dan-so').innerText = sumKpDanSo.toLocaleString('vi-VN');
-            document.getElementById('txt-ty-le-chung').innerText = formatViRate(BASELINE_RATE);
-            document.getElementById('input-rate-override').value = BASELINE_RATE.toFixed(2);
-            updateComparisonStats(OFFICIAL_WARD_COUNT, BASELINE_RATE);
+            document.getElementById('txt-ty-le-chung').innerText = formatViRate(displayRate);
+            document.getElementById('input-rate-override').value = displayRate.toFixed(2);
+            updateComparisonStats(displayCount, displayRate);
 
             khuPhoData.sort((a, b) => b.tyleDaKham - a.tyleDaKham);
             khuPhoData.forEach((kp, index) => {
@@ -389,6 +447,8 @@
                 labelMarker.bindPopup(popupContent);
                 labelMarker.on('click', () => { poly.openPopup(); map.flyTo(kp.center, 14); });
             });
+
+            renderEditTable();
             updateChart();
         }
 
@@ -401,8 +461,13 @@
         }
 
         function manualUpdateRate(newRateVal) {
-            var newRate = parseFloat(newRateVal) || 0;
-            var newDaKham = Math.round(OFFICIAL_POP * (newRate / 100));
+            var newRate = parseFloat(newRateVal);
+            if (isNaN(newRate)) return;
+            isManualRateOverride = true;
+            manualRateValue = newRate;
+
+            var sumKpDanSo = khuPhoData.reduce((s, k) => s + k.activeDanSo, 0);
+            var newDaKham = Math.round(sumKpDanSo * (newRate / 100));
             document.getElementById('txt-tong-da-kham').innerText = newDaKham.toLocaleString('vi-VN');
             document.getElementById('txt-ty-le-chung').innerText = formatViRate(newRate);
             updateComparisonStats(newDaKham, newRate);
@@ -450,12 +515,17 @@
             khuPhoData.forEach(kp => {
                 csv += `${kp.hang},"${kp.name}",${kp.activeDanSo},${kp.activeDaKham},"${formatViRate(kp.tyleDaKham)}",${kp.numCanKham}\n`;
             });
-            csv += `\n,"TỔNG 9 KHU PHỐ",${OFFICIAL_POP},${khuPhoData.reduce((s, k) => s + k.activeDaKham, 0)},"${formatViRate((khuPhoData.reduce((s, k) => s + k.activeDaKham, 0) / OFFICIAL_POP) * 100)}",\n`;
-            csv += `,"TỔNG ĐỐI CHIẾU TOÀN PHƯỜNG",${OFFICIAL_POP},${OFFICIAL_WARD_COUNT},"${formatViRate(BASELINE_RATE)}",${Math.max(0, OFFICIAL_POP - OFFICIAL_WARD_COUNT)}\n`;
+            var totalKpPop = khuPhoData.reduce((s, k) => s + k.activeDanSo, 0);
+            var totalKpExam = khuPhoData.reduce((s, k) => s + k.activeDaKham, 0);
+            var totalKpRate = totalKpPop > 0 ? (totalKpExam / totalKpPop) * 100 : 0;
+
+            csv += `\n,"TỔNG 9 KHU PHỐ",${totalKpPop},${totalKpExam},"${formatViRate(totalKpRate)}",${Math.max(0, totalKpPop - totalKpExam)}\n`;
+            csv += `,"MỐC ĐỐI CHIẾU TOÀN PHƯỜNG",${OFFICIAL_POP},${OFFICIAL_WARD_COUNT},"${formatViRate(BASELINE_RATE)}",${Math.max(0, OFFICIAL_POP - OFFICIAL_WARD_COUNT)}\n`;
+
             var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
             var link = document.createElement("a");
             link.href = URL.createObjectURL(blob);
-            link.download = "Bao_Cao_Kham_Suc_Khoe_Tan_Hai_2026-12-28.csv";
+            link.download = "Bao_Cao_Kham_Suc_Khoe_Tan_Hai_2026-12-30.csv";
             link.click();
         }
 
