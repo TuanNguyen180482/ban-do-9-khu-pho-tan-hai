@@ -221,7 +221,7 @@
             <div class="cmp-row"><span>Tỷ lệ hoàn thành:</span> <b style="color:#0284c7;" id="cmp-rate-30">0,00%</b></div>
             <div class="cmp-row"><span>Vị trí BR-VT:</span> <b style="color:#0284c7;" id="cmp-rank-30">-</b></div>
             <div class="cmp-row"><span>Phân nhóm:</span> <b style="color:#0284c7;" id="cmp-group-30">-</b></div>
-            <div class="cmp-row"><span>Dẫn đầu (mẫu đính chính):</span> <b>Phường Phước Thắng (129,83%)</b></div>
+            <div class="cmp-row"><span>Dẫn đầu (bảng 30/12):</span> <b>Phường Phước Thắng (130,60%)</b></div>
         </div>
 
         <div class="cmp-section-card">
@@ -232,11 +232,11 @@
         </div>
 
         <div class="cmp-section-card">
-            <div class="cmp-title">CƠ CẤU KHÁM VÀ ĐỐI CHIẾU MỐC TOÀN PHƯỜNG (25/12/2026)</div>
-            <div class="cmp-row"><span>Khám sức khỏe (KSK):</span> <b>18.640 ca</b></div>
+            <div class="cmp-title">CƠ CẤU KHÁM VÀ ĐỐI CHIẾU MỐC TOÀN PHƯỜNG (30/12/2026)</div>
+            <div class="cmp-row"><span>Khám sức khỏe (KSK):</span> <b>18.785 ca</b></div>
             <div class="cmp-row"><span>Khám sàng lọc (KSL):</span> <b>49 ca</b></div>
             <div class="cmp-row"><span>Xác nhận đã khám (XNK):</span> <b>255 ca</b></div>
-            <div class="cmp-row"><span>Tổng cơ cấu / Lệch mốc 18.953:</span> <b id="cmp-breakdown-diff" style="color:#f59e0b;">-</b></div>
+            <div class="cmp-row"><span>Tổng cơ cấu / Lệch mốc 19.089:</span> <b id="cmp-breakdown-diff" style="color:#10b981;">-</b></div>
             <div class="cmp-row"><span>Chất lượng dữ liệu:</span> <b style="color:#10b981;">Đạt chuẩn 100% (0 hồ sơ lỗi)</b></div>
         </div>
 
@@ -270,10 +270,11 @@
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
-        var OFFICIAL_WARD_COUNT = 18953;
+        // Mốc chính thức theo bảng điều hành 30/12/2026: KSK 18.785 + KSL 49 + XNK 255 = 19.089 / 26.204 (72,85%)
+        var OFFICIAL_WARD_COUNT = 19089;
         var OFFICIAL_POP = 26204;
-        var BASELINE_RATE = parseFloat(((OFFICIAL_WARD_COUNT / OFFICIAL_POP) * 100).toFixed(2)); // 72.33
-        var BREAKDOWN_SUM = 18640 + 49 + 255; // 18944
+        var BASELINE_RATE = parseFloat(((OFFICIAL_WARD_COUNT / OFFICIAL_POP) * 100).toFixed(2)); // 72.85
+        var BREAKDOWN_SUM = 18785 + 49 + 255; // 19089
 
         var isManualRateOverride = false;
         var manualRateValue = BASELINE_RATE;
@@ -282,30 +283,35 @@
             return Number(num).toFixed(2).replace('.', ',') + '%';
         }
 
+        // Mẫu đối chiếu cụm BR-VT cũ cập nhật theo bảng 30/12/2026
         var BRVT_DATA = [
-            { name: "Phường Phước Thắng", pop: 36942, count: 47960, rate: 129.83 },
-            { name: "Xã Bình Giã", pop: 17891, count: 20408, rate: 114.10 },
-            { name: "Xã Nghĩa Thành", pop: 19152, count: 19964, rate: 104.20 },
-            { name: "Phường Tân Thành", pop: 23241, count: 23855, rate: 102.60 },
-            { name: "Xã Long Hải", pop: 84012, count: 80515, rate: 95.80 },
-            { name: "Xã Châu Đức", pop: 21206, count: 20278, rate: 95.60 },
-            { name: "Xã Long Sơn", pop: 14372, count: 13596, rate: 94.60 },
-            { name: "Đặc khu Côn Đảo", pop: 8025, count: 7173, rate: 89.40 },
+            { name: "Phường Phước Thắng", pop: 36942, count: 48238, rate: 130.60 },
+            { name: "Xã Bình Giã", pop: 17891, count: 20664, rate: 115.50 },
+            { name: "Phường Tân Thành", pop: 23241, count: 24035, rate: 103.40 },
+            { name: "Xã Châu Đức", pop: 21206, count: 20510, rate: 96.70 },
+            { name: "Xã Long Hải", pop: 84012, count: 80844, rate: 96.20 },
+            { name: "Xã Long Sơn", pop: 14372, count: 13648, rate: 95.00 },
+            { name: "Đặc khu Côn Đảo", pop: 8025, count: 7179, rate: 89.50 },
+            { name: "Xã Nghĩa Thành", pop: 19152, count: 16910, rate: 88.30 },
             { name: "Phường Tân Hải", pop: OFFICIAL_POP, count: OFFICIAL_WARD_COUNT, rate: BASELINE_RATE }
         ];
 
+        // Tỷ lệ % (1 chữ số thập phân) từ bảng 168 xã/phường/đặc khu TP.HCM (30/12/2026)
         var ALL_168_RATES = [
-            129.83, 114.1, 112.8, 111.0, 106.7, 104.2, 102.7, 102.6, 102.1, 99.2, 98.5,
-            96.6, 95.9, 95.8, 95.6, 95.3, 94.7, 94.6, 93.7, 92.3, 91.5, 89.6, 89.4, 89.1,
-            88.8, 88.7, 88.1, 86.8, 86.1, 85.6, 84.9, 84.6, 84.4, 84.3, 83.7, 83.5, 83.0,
-            82.1, 82.0, 81.8, 81.5, 81.1, 80.8, 80.6, 79.8, 79.6, 79.5, 79.2, 78.7, 78.6,
-            78.4, 78.1, 77.7, 77.6, 77.3, 75.9, 75.6, 75.3, 75.1, 74.9, 74.6, 74.5, 74.0,
-            73.3, 72.33, 70.8, 70.5, 70.4, 70.2, 70.1, 70.0, 69.7, 69.5, 69.2, 68.8, 68.5,
-            68.2, 68.1, 67.2, 66.9, 66.7, 66.6, 65.7, 65.6, 65.4, 65.1, 64.8, 64.7, 64.6,
-            64.3, 64.2, 63.4, 63.3, 63.2, 62.9, 62.0, 61.3, 61.2, 61.1, 60.8, 60.5, 60.3,
-            59.7, 59.3, 58.9, 58.5, 58.4, 58.2, 58.1, 57.8, 56.3, 55.6, 55.5, 55.4, 54.9,
-            54.8, 54.7, 54.6, 54.1, 54.0, 53.8, 53.4, 53.2, 53.1, 52.8, 51.9, 51.2, 51.1,
-            50.3, 49.1, 48.6, 48.1, 47.3
+            75.3, 92.1, 63.8, 75.8, 82.5, 95.9, 62.2, 79.9, 111.9, 60.9, 66.4,
+            59.5, 58.9, 65.7, 80.5, 102.5, 61.3, 55.1, 71.5, 69.0, 96.2, 61.9, 70.3, 70.1,
+            81.2, 79.7, 70.4, 67.7, 64.9, 49.4, 58.7, 51.4, 77.9, 62.3, 72.0, 77.6, 70.5,
+            87.6, 48.7, 61.6, 70.1, 90.1, 89.4, 85.6, 91.5, 54.9, 95.9, 96.5, 56.4, 67.8,
+            78.4, 56.1, 66.3, 55.1, 79.0, 63.8, 58.0, 68.9, 70.1, 66.4, 54.8, 59.7, 65.0,
+            93.2, 54.0, 99.5, 98.2, 62.4, 56.1, 55.2, 65.1, 60.4, 130.6, 70.7, 90.5, 59.8,
+            61.2, 90.8, 80.8, 70.7, 92.9, 67.1, 66.2, 59.2, 60.4, 75.7, 55.6, 79.5, 54.7,
+            99.4, 50.9, 88.5, 55.4, 68.6, 70.7, 69.9, 94.9, 69.1, 90.1, 82.8, 74.0, 79.2,
+            81.2, 98.8, 64.0, 82.4, 75.5, 60.4, 78.6, 75.3, 77.7, 69.9, 53.7, 84.2, 76.8,
+            79.6, 54.2, 68.8, 96.6, 76.3, 58.7, 57.2, 70.4, 65.4, 52.0, 86.5, 52.5, 77.8,
+            76.2, 60.0, 103.4, 67.3, 75.4, 103.2, 84.7, 65.6, 95.7, 50.6, 56.5, 79.4, 73.9,
+            115.5, 96.7, 56.5, 79.5, 82.9, 81.7, 82.9, 75.2, 72.8, 82.7, 74.3, 88.3, 70.1,
+            68.3, 65.8, 74.4, 85.8, 64.0, 62.2, 95.0, 88.3, 83.8, 83.9, 55.9, 52.0, 89.5,
+            113.3
         ];
 
         var DEFAULT_CENTER = [10.5150, 107.1200];
@@ -359,8 +365,7 @@
         function updateKhuPhoInput(id, field, val) {
             var target = khuPhoData.find(k => k.id === id);
             if (!target) return;
-            var parsed = Math.max(0, parseInt(val, 10) || 0);
-            target[field] = parsed;
+            target[field] = Math.max(0, parseInt(val, 10) || 0);
             isManualRateOverride = false;
             renderAllSystem();
         }
@@ -395,7 +400,7 @@
 
             var diffBreakdown = BREAKDOWN_SUM - OFFICIAL_WARD_COUNT;
             var diffBreakdownText = diffBreakdown === 0 ? "khớp" : (diffBreakdown > 0 ? "+" + diffBreakdown : diffBreakdown);
-            document.getElementById('cmp-breakdown-diff').innerText = `${BREAKDOWN_SUM.toLocaleString('vi-VN')} ca (lệch mốc ${diffBreakdownText})`;
+            document.getElementById('cmp-breakdown-diff').innerText = `${BREAKDOWN_SUM.toLocaleString('vi-VN')} ca (lệch ${diffBreakdownText})`;
 
             document.getElementById('chart-note-text').innerText =
                 `TỔNG 9 KHU PHỐ: ${sumKpDaKham.toLocaleString('vi-VN')} / ${sumKpDanSo.toLocaleString('vi-VN')} (${formatViRate(autoRate)}) | LỆCH MỐC ${OFFICIAL_WARD_COUNT.toLocaleString('vi-VN')}: ${diffWardText}`;
@@ -476,13 +481,13 @@
         function updateComparisonStats(totalCount, rate) {
             var currentRate = isNaN(parseFloat(rate)) ? BASELINE_RATE : parseFloat(rate);
             var rankBrvt = BRVT_DATA.filter(d => d.name !== "Phường Tân Hải" && d.rate > currentRate).length + 1;
-            var rank168 = ALL_168_RATES.filter(r => r !== BASELINE_RATE && r > currentRate).length + 1;
+            var rank168 = ALL_168_RATES.filter(r => r > currentRate).length + 1;
 
             document.getElementById('cmp-rate-30').innerText = formatViRate(currentRate);
-            document.getElementById('cmp-rank-30').innerText = `Hạng ${rankBrvt} / ${BRVT_DATA.length} (mẫu rút gọn)`;
+            document.getElementById('cmp-rank-30').innerText = `Hạng ${rankBrvt} / ${BRVT_DATA.length} (mẫu rút gọn 30/12)`;
             document.getElementById('cmp-group-30').innerText = rankBrvt <= 3 ? "Top Dẫn Đầu" : (rankBrvt <= 6 ? "Nhóm Khá" : "Nhóm Cần Tăng Tốc");
             document.getElementById('cmp-count-168').innerText = totalCount.toLocaleString('vi-VN') + " ca";
-            document.getElementById('cmp-rank-168').innerText = `Hạng ~${rank168} / 168 (mẫu dán)`;
+            document.getElementById('cmp-rank-168').innerText = `Hạng ~${rank168} / 168 (theo % 30/12)`;
             document.getElementById('cmp-group-168').innerText = rank168 <= 84 ? "Nửa Trên" : "Nửa Dưới";
         }
 
@@ -520,7 +525,7 @@
             var totalKpRate = totalKpPop > 0 ? (totalKpExam / totalKpPop) * 100 : 0;
 
             csv += `\n,"TỔNG 9 KHU PHỐ",${totalKpPop},${totalKpExam},"${formatViRate(totalKpRate)}",${Math.max(0, totalKpPop - totalKpExam)}\n`;
-            csv += `,"MỐC ĐỐI CHIẾU TOÀN PHƯỜNG",${OFFICIAL_POP},${OFFICIAL_WARD_COUNT},"${formatViRate(BASELINE_RATE)}",${Math.max(0, OFFICIAL_POP - OFFICIAL_WARD_COUNT)}\n`;
+            csv += `,"MỐC ĐỐI CHIẾU TOÀN PHƯỜNG (30/12)",${OFFICIAL_POP},${OFFICIAL_WARD_COUNT},"${formatViRate(BASELINE_RATE)}",${Math.max(0, OFFICIAL_POP - OFFICIAL_WARD_COUNT)}\n`;
 
             var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
             var link = document.createElement("a");
